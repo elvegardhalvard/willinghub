@@ -1,236 +1,151 @@
 <!DOCTYPE html>
-
 <html lang="no">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#06141f">
     <title>Willing Hub</title>
-
-    <link
-        rel="stylesheet"
-        href="/static/style.css"
-    >
-
+    <link rel="stylesheet" href="/static/style.css">
 </head>
-
-
 <body>
-
-    <header>
-
-        <h1 style="text-align: center;">WILLING</h1>
-
-        <p style ="text-align: center;">Boat systems</p>
-
+    <header class="app-header">
+        <button id="backButton" class="back-button" type="button" aria-label="Tilbake til hjem" hidden>‹</button>
+        <div>
+            <span class="eyebrow">WILLING HUB</span>
+            <h1 id="pageTitle">Hjem</h1>
+        </div>
+        <div id="connection-status" class="connection-status" aria-live="polite">kobler til</div>
     </header>
 
-
-    <main class="dashboard">
-
-        <!-- BATTERI -->
-        <section class="card clickable-card" id="batteryCard">
-            <div class="card-header">
-                <h2>Batteri</h2>
-                <span class="status-dot"></span>
+    <main class="app-shell">
+        <section id="home-view" class="app-view active" data-title="Hjem">
+            <div class="home-intro">
+                <p class="eyebrow">BÅTSYSTEMER</p>
+                <h2>God tur, skipper.</h2>
+                <p>Velg et system for å åpne kontrollpanelet.</p>
             </div>
 
-            <div class="battery-soc">
-                <span id="soc">84</span><span class="unit">%</span>
-            </div>
-
-            <div class="battery-details">
-                <div class="metric">
-                    <span class="metric-label">Strøm</span>
-                    <div class="metric-value">
-                        <span id="batteryCurrent">-4.2</span>
-                        <span class="metric-unit">A</span>
-                    </div>
-                </div>
-
-                <div class="metric">
-                    <span class="metric-label">Spenning</span>
-                    <div class="metric-value">
-                        <span id="batteryVoltage">13.24</span>
-                        <span class="metric-unit">V</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card-hint">Trykk for historikk</div>
+            <nav class="menu-grid" aria-label="Hovedmeny">
+                <button class="menu-tile favorite" type="button" data-view="favorite-1-view">
+                    <span class="tile-icon">★</span><span>Favoritt 1</span><small>Din hurtigvisning</small>
+                </button>
+                <button class="menu-tile favorite" type="button" data-view="favorite-2-view">
+                    <span class="tile-icon">★</span><span>Favoritt 2</span><small>Din hurtigvisning</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="navigation-view">
+                    <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot og kurs</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="energy-view">
+                    <span class="tile-icon">ϟ</span><span>Energi</span><small>Batteri og solcelle</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="hvac-view">
+                    <span class="tile-icon">⌁</span><span>HVAC</span><small>Varme og ventilasjon</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="lights-view">
+                    <span class="tile-icon">☼</span><span>Lys</span><small>Soner, farger og effekter</small>
+                </button>
+            </nav>
         </section>
 
-
-        <!-- SOLCELLE -->
-        <section class="card clickable-card" id="solarCard">
-            <div class="card-header">
-                <h2>Solcelle</h2>
-                <span class="solar-icon">☀</span>
-            </div>
-
-            <div class="solar-main">
-                <span id="solarPower">76</span>
-                <span class="unit">W</span>
-            </div>
-
-            <div class="solar-details">
-                <div>
-                    <span class="metric-label">Spenning</span>
-                    <strong>
-                        <span id="solarVoltage">18.4</span> V
-                    </strong>
-                </div>
-
-                <div>
-                    <span class="metric-label">Strøm</span>
-                    <strong>
-                        <span id="solarCurrent">4.1</span> A
-                    </strong>
-                </div>
-            </div>
-
-            <div class="card-hint">Trykk for historikk</div>
+        <section id="favorite-1-view" class="app-view" data-title="Favoritt 1">
+            <div class="empty-state card"><span>★</span><h2>Favoritt 1</h2><p>Her kan vi senere samle kontrollene du bruker mest.</p></div>
         </section>
 
-
-        <!-- AUTOPILOT -->
-        <section class="card autopilot-card">
-
-            <div class="card-header">
-                <h2>Autopilot</h2>
-                <span id="autopilot-mode" class="autopilot-status">STANDBY</span>
-            </div>
-
-            <div class="autopilot-layout">
-
-                <div class="course-buttons">
-                    <button id="minus1">−1°</button>
-                    <button id="minus10">−10°</button>
-                </div>
-
-                <div class="autopilot-center">
-
-                    <div class="heading-section">
-                        <span class="heading-label">HEADING</span>
-                        <div class="heading-value">
-                            <span id="heading">214</span>°
-                        </div>
-                    </div>
-
-                    <div class="set-course-section">
-                        <span class="heading-label">SATT KURS</span>
-                        <div class="set-course-value">
-                            <span id="setCourse">220</span>°
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="course-buttons">
-                    <button id="plus1">+1°</button>
-                    <button id="plus10">+10°</button>
-                </div>
-
-            </div>
-
-            <div class="autopilot-actions">
-                <button id="standbyButton">STANDBY</button>
-                <button id="autoButton" class="primary-button">AUTO</button>
-            </div>
-
+        <section id="favorite-2-view" class="app-view" data-title="Favoritt 2">
+            <div class="empty-state card"><span>★</span><h2>Favoritt 2</h2><p>Denne siden er klar for en egen hurtigvisning.</p></div>
         </section>
 
+        <section id="navigation-view" class="app-view" data-title="Navigasjon">
+            <div class="section-heading"><p class="eyebrow">STYRING</p><h2>Navigasjon</h2></div>
+            <section class="card autopilot-card">
+                <div class="card-header"><div><span class="card-kicker">RAYMARINE ST4000+</span><h2>Autopilot</h2></div><span id="autopilot-mode" class="status-pill">STANDBY</span></div>
+                <div class="autopilot-layout">
+                    <div class="course-buttons"><button id="minus1" type="button">−1°</button><button id="minus10" type="button">−10°</button></div>
+                    <div class="autopilot-center">
+                        <div><span class="metric-label">HEADING</span><strong><span id="heading">184</span>°</strong></div>
+                        <div><span class="metric-label">SATT KURS</span><strong class="accent-value"><span id="setCourse">184</span>°</strong></div>
+                    </div>
+                    <div class="course-buttons"><button id="plus1" type="button">+1°</button><button id="plus10" type="button">+10°</button></div>
+                </div>
+                <div class="autopilot-actions">
+                    <button id="standbyButton" class="mode-button" type="button">STANDBY</button>
+                    <button id="autoButton" class="mode-button primary-button" type="button">AUTO</button>
+                </div>
+            </section>
+        </section>
+
+        <section id="energy-view" class="app-view" data-title="Energi">
+            <div class="section-heading"><p class="eyebrow">VICTRON</p><h2>Energi</h2></div>
+            <div class="dashboard energy-grid">
+                <section class="card clickable-card" id="batteryCard">
+                    <div class="card-header"><div><span class="card-kicker">SMARTSHUNT</span><h2>Batteri</h2></div><span class="status-dot"></span></div>
+                    <div class="hero-value"><span id="soc">84</span><span class="unit">%</span></div>
+                    <div class="detail-grid">
+                        <div class="metric"><span class="metric-label">Strøm</span><strong><span id="batteryCurrent">−4.2</span> <small>A</small></strong></div>
+                        <div class="metric"><span class="metric-label">Spenning</span><strong><span id="batteryVoltage">13.24</span> <small>V</small></strong></div>
+                    </div>
+                    <div class="card-hint">Trykk for historikk <span>→</span></div>
+                </section>
+
+                <section class="card clickable-card" id="solarCard">
+                    <div class="card-header"><div><span class="card-kicker">SMARTSOLAR</span><h2>Solcelle</h2></div><span class="solar-icon">☀</span></div>
+                    <div class="hero-value solar-value"><span id="solarPower">76</span><span class="unit">W</span></div>
+                    <div class="detail-grid">
+                        <div class="metric"><span class="metric-label">Spenning</span><strong><span id="solarVoltage">18.4</span> <small>V</small></strong></div>
+                        <div class="metric"><span class="metric-label">Strøm</span><strong><span id="solarCurrent">4.1</span> <small>A</small></strong></div>
+                    </div>
+                    <div class="card-hint">Trykk for historikk <span>→</span></div>
+                </section>
+            </div>
+        </section>
+
+        <section id="hvac-view" class="app-view" data-title="HVAC">
+            <div class="section-heading"><p class="eyebrow">KLIMA</p><h2>Dieselvarmer</h2></div>
+            <section class="card control-card">
+                <div class="card-header"><div><span class="card-kicker">FORELØPIG KUN FRONTEND</span><h2>Varme</h2></div><button id="heaterPower" class="power-button" type="button" aria-pressed="false">AV</button></div>
+                <div class="temperature-display"><span id="heaterTemperature">20</span><small>°C</small></div>
+                <div class="stepper"><button id="temperatureDown" type="button" aria-label="Senk temperatur">−</button><span>Ønsket temperatur</span><button id="temperatureUp" type="button" aria-label="Øk temperatur">+</button></div>
+                <div class="control-row"><span><strong>Viftemodus</strong><small>Automatisk regulering</small></span><div class="segmented-control" id="fanControl"><button class="active" type="button" data-fan="auto">Auto</button><button type="button" data-fan="low">Lav</button><button type="button" data-fan="high">Høy</button></div></div>
+                <div class="system-note"><span class="status-dot muted"></span><span id="heaterStatus">Varmeren er ikke koblet til ennå</span></div>
+            </section>
+        </section>
+
+        <section id="lights-view" class="app-view" data-title="Lys">
+            <div class="section-heading"><p class="eyebrow">BELYSNING</p><h2>Lys</h2></div>
+            <div class="lights-layout">
+                <section class="card control-card">
+                    <div class="card-header"><div><span class="card-kicker">ALLE SONER</span><h2>Hovedstyring</h2></div><button id="lightsPower" class="power-button active" type="button" aria-pressed="true">PÅ</button></div>
+                    <label class="slider-row"><span><strong>Lysstyrke</strong><output id="brightnessOutput">70%</output></span><input id="brightnessSlider" type="range" min="0" max="100" value="70"></label>
+                    <label class="slider-row"><span><strong>Hvitt lys</strong><output id="whiteOutput">45%</output></span><input id="whiteSlider" type="range" min="0" max="100" value="45"></label>
+                    <label class="color-row"><span><strong>Farge</strong><small>RGB-belysning</small></span><input id="lightColor" type="color" value="#38c6d9" aria-label="Velg lysfarge"></label>
+                </section>
+                <section class="card">
+                    <div class="card-header"><div><span class="card-kicker">RGBIC</span><h2>Effekter</h2></div></div>
+                    <div class="scene-grid" id="sceneGrid">
+                        <button class="scene-button active" type="button" data-scene="Rolig"><span class="scene-swatch calm"></span>Rolig</button>
+                        <button class="scene-button" type="button" data-scene="Basseng"><span class="scene-swatch pool"></span>Basseng</button>
+                        <button class="scene-button" type="button" data-scene="Kveld"><span class="scene-swatch evening"></span>Kveld</button>
+                        <button class="scene-button" type="button" data-scene="Natt"><span class="scene-swatch night"></span>Natt</button>
+                    </div>
+                    <p class="system-note">Styringen er klar i grensesnittet, men sender foreløpig ikke kommandoer til LED-kontrolleren.</p>
+                </section>
+                <section class="card zones-card">
+                    <div class="card-header"><div><span class="card-kicker">SONER</span><h2>Individuell styring</h2></div></div>
+                    <div class="zone-list">
+                        <label><span>Tak babord</span><input type="checkbox" checked></label><label><span>Tak styrbord</span><input type="checkbox" checked></label><label><span>Salongsofa</span><input type="checkbox" checked></label><label><span>Stemningslys</span><input type="checkbox"></label>
+                    </div>
+                </section>
+            </div>
+        </section>
     </main>
 
+    <footer><span>Willing Hub</span><span>lokalt båtnettverk</span></footer>
 
-    <footer>
+    <div class="modal" id="batteryModal"><div class="modal-content"><button class="modal-close" data-close="batteryModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Batteri</h2></div><div class="time-selector" data-target="battery"><button class="active" data-range="minute">Minutt</button><button data-range="hour">Time</button><button data-range="day">Dag</button></div></div><div class="chart-container"><h3>Batterinivå</h3><canvas id="socChart"></canvas></div><div class="chart-container"><h3>Strøm</h3><canvas id="currentChart"></canvas></div><div class="chart-container"><h3>Spenning</h3><canvas id="voltageChart"></canvas></div></div></div>
 
-        <p style="text-align: center;">Willing Hub</p>
+    <div class="modal" id="solarModal"><div class="modal-content"><button class="modal-close" data-close="solarModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Solcelle</h2></div><div class="time-selector" data-target="solar"><button class="active" data-range="minute">Minutt</button><button data-range="hour">Time</button><button data-range="day">Dag</button></div></div><div class="chart-container"><h3>Solproduksjon</h3><canvas id="solarChart"></canvas></div></div></div>
 
-        <span  id="connection-status">
-            <p style="text-align: center;">kobler til...</p>
-        </span>
-
-    </footer>
-
-    <!-- BATTERIHISTORIKK -->
-    <div class="modal" id="batteryModal">
-        <div class="modal-content">
-
-            <button class="modal-close" data-close="batteryModal">×</button>
-
-            <div class="modal-header">
-                <div>
-                    <span class="modal-subtitle">Historikk</span>
-                    <h2>Batteri</h2>
-                </div>
-
-                <div class="time-selector" data-target="battery">
-                    <button class="active" data-range="minute">Minutt</button>
-                    <button data-range="hour">Time</button>
-                    <button data-range="day">Dag</button>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <h3>Batterinivå</h3>
-                <canvas id="socChart"></canvas>
-            </div>
-
-            <div class="chart-container">
-                <h3>Strøm</h3>
-                <canvas id="currentChart"></canvas>
-            </div>
-
-            <div class="chart-container">
-                <h3>Spenning</h3>
-                <canvas id="voltageChart"></canvas>
-            </div>
-
-        </div>
-    </div>
-
-
-    <!-- SOLCELLEHISTORIKK -->
-    <div class="modal" id="solarModal">
-        <div class="modal-content">
-
-            <button class="modal-close" data-close="solarModal">×</button>
-
-            <div class="modal-header">
-                <div>
-                    <span class="modal-subtitle">Historikk</span>
-                    <h2>Solcelle</h2>
-                </div>
-
-                <div class="time-selector" data-target="solar">
-                    <button class="active" data-range="minute">Minutt</button>
-                    <button data-range="hour">Time</button>
-                    <button data-range="day">Dag</button>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <h3>Solproduksjon</h3>
-                <canvas id="solarChart"></canvas>
-            </div>
-
-        </div>
-    </div>
-
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script
-    type="module"
-    src="/static/app.js"
-></script>
-
-
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="/static/app.js"></script>
 </body>
-
 </html>
