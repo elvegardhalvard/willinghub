@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html lang="no">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Willing Hub</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+</head>
+
+
+<body>
+
+    <header>
+
+        <h1 style="text-align: center;">WILLING</h1>
+
+        <p style ="text-align: center;">Boat systems</p>
+
+    </header>
+
+
+    <main class="dashboard">
+
+        <!-- BATTERI -->
+        <section class="card clickable-card" id="batteryCard">
+            <div class="card-header">
+                <h2>Batteri</h2>
+                <span class="status-dot"></span>
+            </div>
+
+            <div class="battery-soc">
+                <span id="soc">84</span><span class="unit">%</span>
+            </div>
+
+            <div class="battery-details">
+                <div class="metric">
+                    <span class="metric-label">Strøm</span>
+                    <div class="metric-value">
+                        <span id="batteryCurrent">-4.2</span>
+                        <span class="metric-unit">A</span>
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-label">Spenning</span>
+                    <div class="metric-value">
+                        <span id="batteryVoltage">13.24</span>
+                        <span class="metric-unit">V</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-hint">Trykk for historikk</div>
+        </section>
+
+
+        <!-- SOLCELLE -->
+        <section class="card clickable-card" id="solarCard">
+            <div class="card-header">
+                <h2>Solcelle</h2>
+                <span class="solar-icon">☀</span>
+            </div>
+
+            <div class="solar-main">
+                <span id="solarPower">76</span>
+                <span class="unit">W</span>
+            </div>
+
+            <div class="solar-details">
+                <div>
+                    <span class="metric-label">Spenning</span>
+                    <strong>
+                        <span id="solarVoltage">18.4</span> V
+                    </strong>
+                </div>
+
+                <div>
+                    <span class="metric-label">Strøm</span>
+                    <strong>
+                        <span id="solarCurrent">4.1</span> A
+                    </strong>
+                </div>
+            </div>
+
+            <div class="card-hint">Trykk for historikk</div>
+        </section>
+
+
+        <!-- AUTOPILOT -->
+        <section class="card autopilot-card">
+
+            <div class="card-header">
+                <h2>Autopilot</h2>
+                <span id="autopilot-mode" class="autopilot-status">STANDBY</span>
+            </div>
+
+            <div class="autopilot-layout">
+
+                <div class="course-buttons">
+                    <button id="minus1">−1°</button>
+                    <button id="minus10">−10°</button>
+                </div>
+
+                <div class="autopilot-center">
+
+                    <div class="heading-section">
+                        <span class="heading-label">HEADING</span>
+                        <div class="heading-value">
+                            <span id="heading">214</span>°
+                        </div>
+                    </div>
+
+                    <div class="set-course-section">
+                        <span class="heading-label">SATT KURS</span>
+                        <div class="set-course-value">
+                            <span id="setCourse">220</span>°
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="course-buttons">
+                    <button id="plus1">+1°</button>
+                    <button id="plus10">+10°</button>
+                </div>
+
+            </div>
+
+            <div class="autopilot-actions">
+                <button id="standbyButton">STANDBY</button>
+                <button id="autoButton" class="primary-button">AUTO</button>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p style="text-align: center;">Willing Hub</p>
+
+        <span  id="connection-status">
+            <p style="text-align: center;">kobler til...</p>
+        </span>
+
+    </footer>
+
+    <!-- BATTERIHISTORIKK -->
+    <div class="modal" id="batteryModal">
+        <div class="modal-content">
+
+            <button class="modal-close" data-close="batteryModal">×</button>
+
+            <div class="modal-header">
+                <div>
+                    <span class="modal-subtitle">Historikk</span>
+                    <h2>Batteri</h2>
+                </div>
+
+                <div class="time-selector" data-target="battery">
+                    <button class="active" data-range="minute">Minutt</button>
+                    <button data-range="hour">Time</button>
+                    <button data-range="day">Dag</button>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Batterinivå</h3>
+                <canvas id="socChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Strøm</h3>
+                <canvas id="currentChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Spenning</h3>
+                <canvas id="voltageChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- SOLCELLEHISTORIKK -->
+    <div class="modal" id="solarModal">
+        <div class="modal-content">
+
+            <button class="modal-close" data-close="solarModal">×</button>
+
+            <div class="modal-header">
+                <div>
+                    <span class="modal-subtitle">Historikk</span>
+                    <h2>Solcelle</h2>
+                </div>
+
+                <div class="time-selector" data-target="solar">
+                    <button class="active" data-range="minute">Minutt</button>
+                    <button data-range="hour">Time</button>
+                    <button data-range="day">Dag</button>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Solproduksjon</h3>
+                <canvas id="solarChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script
+    type="module"
+    src="/static/app.js"
+></script>
+
+
+</body>
+
+</html>

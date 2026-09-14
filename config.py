@@ -1,0 +1,2 @@
+SMARTSHUNT_KEY = None
+MPPT_KEY = None

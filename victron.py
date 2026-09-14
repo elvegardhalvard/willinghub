@@ -1,0 +1,485 @@
+import time
+import threading
+from collections import deque
+import sqlite3
+from pathlib import Path
+
+
+class VictronData:
+    def __init__(self):
+        # SmartShunt
+        self.battery_voltage = 0
+        self.battery_current = 0
+        self.battery_power = 0
+        self.soc = 0
+        self.consumed_ah = 0
+
+        # SmartSolar
+        self.solar_power = 0
+        self.solar_voltage = 0
+        self.solar_current = 0
+        self.charger_state = ""
+        self.solar_yield_today = 0
+
+
+    def update_battery_from_payload(self, payload):
+        self.battery_voltage = payload.get(
+            "voltage",
+            self.battery_voltage
+        )
+
+        self.battery_current = payload.get(
+            "current",
+            self.battery_current
+        )
+
+        self.soc = payload.get(
+            "soc",
+            self.soc
+        )
+
+        self.consumed_ah = payload.get(
+            "consumed_ah",
+            self.consumed_ah
+        )
+
+        self.battery_power = (
+            self.battery_voltage
+            * self.battery_current
+        )
+
+
+    def update_solar_from_payload(self, payload):
+        self.solar_power = payload.get(
+            "solar_power",
+            self.solar_power
+        )
+
+        self.solar_current = payload.get(
+            "battery_charging_current",
+            self.solar_current
+        )
+
+        self.charger_state = payload.get(
+            "charge_state",
+            self.charger_state
+        )
+
+        self.solar_yield_today = payload.get(
+            "yield_today",
+            self.solar_yield_today
+        )
+
+
+    def to_dict(self):
+        return {
+            "battery": {
+                "voltage": self.battery_voltage,
+                "current": self.battery_current,
+                "power": self.battery_power,
+                "soc": self.soc,
+                "consumed_ah": self.consumed_ah
+            },
+
+            "solar": {
+                "power": self.solar_power,
+                "voltage": self.solar_voltage,
+                "current": self.solar_current,
+                "state": self.charger_state,
+                "yield_today": self.solar_yield_today
+            }
+        }
+
+
+victron = VictronData()
+
+
+
+
+
+class VictronHistory:
+
+    def __init__(self):
+
+        # 1-sekundsmålinger brukes bare for å lage
+        # neste 30-sekundersgjennomsnitt
+        self.samples = []
+
+        self.lock = threading.Lock()
+
+        # Maks historikk
+        self.max_age = 365 * 24 * 60 * 60
+
+        # Databasefil
+        data_dir = Path("data")
+        data_dir.mkdir(exist_ok=True)
+
+        self.db_path = data_dir / "willing.db"
+
+        self.create_database()
+
+
+    def create_database(self):
+
+        with sqlite3.connect(self.db_path) as connection:
+
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS victron_history (
+                    timestamp REAL PRIMARY KEY,
+                    soc REAL,
+                    voltage REAL,
+                    current REAL,
+                    solar REAL
+                )
+            """)
+
+            connection.commit()
+
+
+    def add_sample(self, data):
+
+        sample = {
+            "timestamp": time.time(),
+
+            "soc": data["battery"]["soc"],
+
+            "voltage": data["battery"]["voltage"],
+
+            "current": data["battery"]["current"],
+
+            "solar": data["solar"]["power"]
+        }
+
+        with self.lock:
+
+            self.samples.append(
+                sample
+            )
+
+
+    def create_average_point(self):
+
+        with self.lock:
+
+            if not self.samples:
+                return
+
+
+            count = len(
+                self.samples
+            )
+
+
+            point = {
+
+                "timestamp":
+                    self.samples[-1]["timestamp"],
+
+
+                "soc":
+                    sum(
+                        sample["soc"]
+                        for sample in self.samples
+                    ) / count,
+
+
+                "voltage":
+                    sum(
+                        sample["voltage"]
+                        for sample in self.samples
+                    ) / count,
+
+
+                "current":
+                    sum(
+                        sample["current"]
+                        for sample in self.samples
+                    ) / count,
+
+
+                "solar":
+                    sum(
+                        sample["solar"]
+                        for sample in self.samples
+                    ) / count
+            }
+
+
+            self.samples.clear()
+
+
+        # Lagre punktet permanent
+        self.save_point(
+            point
+        )
+
+        # Fjern gammel historikk
+        self.delete_old_points()
+
+
+    def save_point(self, point):
+
+        with sqlite3.connect(self.db_path) as connection:
+
+            connection.execute(
+                """
+                INSERT OR REPLACE INTO victron_history
+                (
+                    timestamp,
+                    soc,
+                    voltage,
+                    current,
+                    solar
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    point["timestamp"],
+                    point["soc"],
+                    point["voltage"],
+                    point["current"],
+                    point["solar"]
+                )
+            )
+
+            connection.commit()
+
+
+    def delete_old_points(self):
+
+        cutoff = (
+            time.time()
+            - self.max_age
+        )
+
+        with sqlite3.connect(self.db_path) as connection:
+
+            connection.execute(
+                """
+                DELETE FROM victron_history
+                WHERE timestamp < ?
+                """,
+                (
+                    cutoff,
+                )
+            )
+
+            connection.commit()
+
+
+    def load_points_since(
+        self,
+        cutoff
+    ):
+
+        with sqlite3.connect(self.db_path) as connection:
+
+            cursor = connection.execute(
+                """
+                SELECT
+                    timestamp,
+                    soc,
+                    voltage,
+                    current,
+                    solar
+
+                FROM victron_history
+
+                WHERE timestamp >= ?
+
+                ORDER BY timestamp
+                """,
+                (
+                    cutoff,
+                )
+            )
+
+            rows = cursor.fetchall()
+
+
+        return [
+            {
+                "timestamp": row[0],
+                "soc": row[1],
+                "voltage": row[2],
+                "current": row[3],
+                "solar": row[4]
+            }
+            for row in rows
+        ]
+
+
+    def to_list(
+        self,
+        range_name="minute"
+    ):
+
+        now = time.time()
+
+
+        # ------------------------------------
+        # MINUTT
+        # Siste 60 minutter
+        # 30-sekunders oppløsning
+        # ------------------------------------
+
+        if range_name == "minute":
+
+            cutoff = (
+                now
+                - 60 * 60
+            )
+
+            return self.load_points_since(
+                cutoff
+            )
+
+
+        # ------------------------------------
+        # TIME
+        # Siste 24 timer
+        # 5-minutters gjennomsnitt
+        # ------------------------------------
+
+        if range_name == "hour":
+
+            cutoff = (
+                now
+                - 24 * 60 * 60
+            )
+
+            points = self.load_points_since(
+                cutoff
+            )
+
+            return self.aggregate(
+                points,
+                5 * 60
+            )
+
+
+        # ------------------------------------
+        # DAG
+        # Siste 7 dager
+        # 30-minutters gjennomsnitt
+        # ------------------------------------
+
+        if range_name == "day":
+
+            cutoff = (
+                now
+                - 7 * 24 * 60 * 60
+            )
+
+            points = self.load_points_since(
+                cutoff
+            )
+
+            return self.aggregate(
+                points,
+                30 * 60
+            )
+
+
+        # Fallback
+        cutoff = (
+            now
+            - 60 * 60
+        )
+
+        return self.load_points_since(
+            cutoff
+        )
+
+
+    def aggregate(
+        self,
+        points,
+        bucket_size
+    ):
+
+        if not points:
+            return []
+
+
+        buckets = {}
+
+
+        for point in points:
+
+            bucket = int(
+                point["timestamp"]
+                // bucket_size
+            ) * bucket_size
+
+
+            if bucket not in buckets:
+
+                buckets[bucket] = {
+                    "timestamp": bucket,
+                    "soc": [],
+                    "voltage": [],
+                    "current": [],
+                    "solar": []
+                }
+
+
+            buckets[bucket]["soc"].append(
+                point["soc"]
+            )
+
+            buckets[bucket]["voltage"].append(
+                point["voltage"]
+            )
+
+            buckets[bucket]["current"].append(
+                point["current"]
+            )
+
+            buckets[bucket]["solar"].append(
+                point["solar"]
+            )
+
+
+        result = []
+
+
+        for timestamp in sorted(
+            buckets.keys()
+        ):
+
+            bucket = buckets[timestamp]
+
+
+            result.append({
+
+                "timestamp":
+                    timestamp,
+
+
+                "soc":
+                    sum(bucket["soc"])
+                    / len(bucket["soc"]),
+
+
+                "voltage":
+                    sum(bucket["voltage"])
+                    / len(bucket["voltage"]),
+
+
+                "current":
+                    sum(bucket["current"])
+                    / len(bucket["current"]),
+
+
+                "solar":
+                    sum(bucket["solar"])
+                    / len(bucket["solar"])
+            })
+
+
+        return result
+
+
+victron = VictronData()
+history = VictronHistory()
