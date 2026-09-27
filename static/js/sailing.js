@@ -73,9 +73,9 @@ export function initSailing() {
         addRow();
         rows.lastElementChild.querySelector("input").focus();
     });
-    addRow(35);
-    addRow(40);
-    addRow(45);
-    addRow(50);
+    addRow();
+    addRow();
+    addRow();
+    addRow();
     calculate();
 }
