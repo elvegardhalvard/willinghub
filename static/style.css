@@ -164,3 +164,28 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 @media (max-width: 410px) {
     .menu-grid { grid-template-columns: 1fr; }.menu-tile, .menu-tile.favorite { min-height: 115px; }.tile-icon { font-size: 1.6rem; }
 }
+
+/* Kryssvinkel */
+.sailing-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 18px; }
+.sailing-help { color: var(--text-muted); line-height: 1.5; font-size: .9rem; }
+.sailing-table-head, .sailing-row { display: grid; grid-template-columns: 1fr 1fr 38px; gap: 10px; align-items: center; }
+.sailing-table-head { margin: 22px 0 8px; color: var(--text-muted); font-size: .75rem; }
+.sailing-row { margin-bottom: 10px; }
+.sailing-row label { display: flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,.16); }
+.sailing-row input { width: 100%; min-width: 0; padding: 12px 0; border: 0; outline: 0; background: transparent; color: var(--text); }
+.sailing-row label:focus-within { border-color: var(--accent); }
+.sailing-row label span { color: var(--text-muted); }
+.sailing-remove, .sailing-add { border: 1px solid var(--border); border-radius: 10px; background: rgba(56,198,217,.08); color: var(--text); cursor: pointer; }
+.sailing-remove { height: 42px; font-size: 1.4rem; }
+.sailing-add { padding: 11px 15px; margin-top: 6px; }
+.sailing-error { min-height: 1.2em; color: #ffb6a8; font-size: .85rem; }
+.sailing-angle { margin: 20px 0 6px; color: var(--accent-light); font-size: clamp(4rem, 9vw, 6rem); font-weight: 650; line-height: 1; }
+.sailing-angle small { font-size: .4em; }
+.sailing-result > p { min-height: 3em; color: var(--text-muted); }
+.sailing-bars { display: grid; gap: 12px; margin: 18px 0; }
+.sailing-bar-row { display: grid; grid-template-columns: 65px 1fr 78px; gap: 12px; align-items: center; font-size: .85rem; }
+.sailing-bar-track { height: 16px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+.sailing-bar-fill { height: 100%; border-radius: inherit; background: #347a91; }
+.sailing-bar-row.best .sailing-bar-fill { background: var(--accent); }
+.sailing-bar-row strong { text-align: right; }
+@media (max-width: 760px) { .sailing-layout { grid-template-columns: 1fr; } }
