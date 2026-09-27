@@ -35,6 +35,9 @@
                 <button class="menu-tile" type="button" data-view="navigation-view">
                     <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot og kurs</small>
                 </button>
+                <button class="menu-tile" type="button" data-view="sailing-view">
+                    <span class="tile-icon">◢</span><span>Kryssvinkel</span><small>Finn beste fremdrift mot vinden</small>
+                </button>
                 <button class="menu-tile" type="button" data-view="energy-view">
                     <span class="tile-icon">ϟ</span><span>Energi</span><small>Batteri og solcelle</small>
                 </button>
@@ -71,6 +74,34 @@
                     <button id="standbyButton" class="mode-button" type="button">STANDBY</button>
                     <button id="autoButton" class="mode-button primary-button" type="button">AUTO</button>
                 </div>
+            </section>
+        </section>
+
+        <section id="sailing-view" class="app-view" data-title="Kryssvinkel">
+            <div class="section-heading"><p class="eyebrow">SEILTRIM</p><h2>Optimal kryssvinkel</h2></div>
+            <div class="sailing-layout">
+                <section class="card">
+                    <div class="card-header"><div><span class="card-kicker">MANUELLE MÅLINGER</span><h2>Fart ved ulike vindvinkler</h2></div></div>
+                    <p class="sailing-help">Legg inn sann vindvinkel fra baugen og fart gjennom vannet på samme vindstyrke. Seil stabilt en stund ved hver vinkel før du måler.</p>
+                    <div class="sailing-table-head"><span>Vindvinkel</span><span>Fart gjennom vannet</span><span></span></div>
+                    <div id="sailing-measurements"></div>
+                    <button id="add-sailing-measurement" class="sailing-add" type="button">+ Legg til måling</button>
+                    <p id="sailing-error" class="sailing-error" role="status"></p>
+                </section>
+                <section class="card sailing-result" aria-live="polite">
+                    <span class="card-kicker">BESTE MÅLTE VINKEL</span>
+                    <div class="sailing-angle"><span id="sailing-best-angle">–</span><small>°</small></div>
+                    <p id="sailing-summary">Legg inn minst én måling for å beregne fremdrift mot vinden.</p>
+                    <div class="detail-grid">
+                        <div class="metric"><span class="metric-label">Fart mot vinden (VMG)</span><strong><span id="sailing-best-vmg">–</span> <small>kn</small></strong></div>
+                        <div class="metric"><span class="metric-label">Målt båtfart</span><strong><span id="sailing-best-speed">–</span> <small>kn</small></strong></div>
+                    </div>
+                </section>
+            </div>
+            <section class="card sailing-comparison">
+                <div class="card-header"><div><span class="card-kicker">SAMMENLIGNING</span><h2>Fremdrift mot vinden</h2></div></div>
+                <div id="sailing-bars" class="sailing-bars"></div>
+                <p class="sailing-help">VMG = båtfart × cos(vinkel mot vinden). Høyest VMG gir kortest teoretisk tid rett mot vinden ved like forhold. Strøm, bølger, vendinger og målets plassering kan endre beste rute. Bruk ikke beregningen som navigasjonsgrunnlag alene.</p>
             </section>
         </section>
 
