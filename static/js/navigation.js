@@ -7,6 +7,11 @@ function showView(viewId, updateHash = true) {
         view.classList.toggle("active", view === target);
     });
 
+    if (target.id === "gps-view") {
+        const map = document.getElementById("gpsMap");
+        if (!map.hasAttribute("src")) map.src = map.dataset.src;
+    }
+
     const isHome = target.id === HOME_VIEW;
     const backButton = document.getElementById("backButton");
 
@@ -21,11 +26,7 @@ function showView(viewId, updateHash = true) {
 }
 
 export function initNavigation() {
-    initMenuOrder();
-
-    document.querySelectorAll("[data-view]").forEach(button => {
-        button.addEventListener("click", () => showView(button.dataset.view));
-    });
+    initHomeMenu();
 
     document.getElementById("backButton").addEventListener("click", () => showView(HOME_VIEW));
 
@@ -38,114 +39,77 @@ export function initNavigation() {
 
 const MENU_ORDER_KEY = "willinghub.menuOrder";
 
-function initMenuOrder() {
-    const menu = document.querySelector(".menu-grid");
+function initHomeMenu() {
+    const menu = document.getElementById("homeMenu");
+    const button = document.getElementById("menuOrderButton");
+    const status = document.getElementById("menuOrderStatus");
     const tiles = () => Array.from(menu.children);
-    const tileAt = (x, y) => document.elementFromPoint(x, y)?.closest(".menu-tile");
+    const instructions = "Trykk på to kort for å bytte plass.";
+    let editing = false;
+    let selected = null;
 
     try {
-        const savedOrder = JSON.parse(localStorage.getItem(MENU_ORDER_KEY));
-        if (Array.isArray(savedOrder)) {
+        const saved = JSON.parse(localStorage.getItem(MENU_ORDER_KEY));
+        if (Array.isArray(saved)) {
             const byView = new Map(tiles().map(tile => [tile.dataset.view, tile]));
-            const ordered = new Set(savedOrder.map(view => byView.get(view)).filter(Boolean));
+            const ordered = saved.map(view => byView.get(view)).filter(Boolean);
             menu.append(...new Set([...ordered, ...tiles()]));
         }
     } catch {
-        // The menu remains usable when storage is blocked or invalid.
+        // The menu stays usable without local storage.
     }
 
-    let gesture;
-    let suppressClick = false;
+    button.addEventListener("click", () => {
+        editing = !editing;
+        selected = null;
+        menu.classList.toggle("is-editing", editing);
+        button.setAttribute("aria-pressed", String(editing));
+        button.textContent = editing ? "Ferdig" : "Endre rekkefølge";
+        for (const tile of tiles()) {
+            if (editing) tile.setAttribute("aria-pressed", "false");
+            else tile.removeAttribute("aria-pressed");
+        }
 
-    function reorder(tile, target) {
-        const order = tiles();
-        const reference = order.indexOf(tile) < order.indexOf(target)
-            ? target.nextElementSibling
-            : target;
-        menu.insertBefore(tile, reference);
+        status.textContent = editing ? instructions : "";
+        if (editing) return;
+
         try {
-            localStorage.setItem(MENU_ORDER_KEY, JSON.stringify(tiles().map(item => item.dataset.view)));
+            localStorage.setItem(MENU_ORDER_KEY, JSON.stringify(tiles().map(tile => tile.dataset.view)));
         } catch {
-            // Keep the new order for the current page.
+            status.textContent = "Den nye rekkefølgen gjelder til du laster inn siden på nytt.";
         }
-    }
-
-    function start(event, point) {
-        const tile = event.target.closest(".menu-tile");
-        if (!tile || gesture) return;
-        suppressClick = false;
-        gesture = { tile, x: point.clientX, y: point.clientY, active: false, target: null };
-        gesture.timer = window.setTimeout(() => {
-            gesture.active = true;
-            tile.classList.add("is-dragging");
-        }, 350);
-    }
-
-    function move(event, point) {
-        if (!gesture) return;
-        if (!gesture.active) {
-            if (Math.hypot(point.clientX - gesture.x, point.clientY - gesture.y) > 10) finish(false);
-            return;
-        }
-        if (event.cancelable) event.preventDefault();
-        gesture.target?.classList.remove("is-drop-target");
-        const target = tileAt(point.clientX, point.clientY);
-        gesture.target = target && target !== gesture.tile ? target : null;
-        gesture.target?.classList.add("is-drop-target");
-    }
-
-    function finish(drop) {
-        if (!gesture) return;
-        const { tile, target, active, timer } = gesture;
-        gesture = null;
-        window.clearTimeout(timer);
-        tile.classList.remove("is-dragging");
-        target?.classList.remove("is-drop-target");
-        suppressClick = active;
-        if (drop && target) reorder(tile, target);
-    }
-
-    menu.addEventListener("pointerdown", event => {
-        if (event.pointerType !== "touch" && event.button === 0) start(event, event);
     });
-    window.addEventListener("pointermove", event => {
-        if (event.pointerType !== "touch") move(event, event);
-    });
-    window.addEventListener("pointerup", event => {
-        if (event.pointerType !== "touch") finish(true);
-    });
-    window.addEventListener("pointercancel", event => {
-        if (event.pointerType !== "touch") finish(false);
-    });
-
-    menu.addEventListener("touchstart", event => {
-        if (event.touches.length === 1) start(event, event.touches[0]);
-        else finish(false);
-    }, { passive: true });
-    menu.addEventListener("touchmove", event => move(event, event.touches[0]), { passive: false });
-    menu.addEventListener("touchend", () => finish(true));
-    menu.addEventListener("touchcancel", () => finish(false));
-    menu.addEventListener("contextmenu", event => {
-        if (gesture) event.preventDefault();
-    });
-    window.addEventListener("blur", () => finish(false));
 
     menu.addEventListener("click", event => {
-        if (!suppressClick || event.detail === 0) return;
-        suppressClick = false;
-        event.preventDefault();
-        event.stopPropagation();
-    }, true);
-
-    menu.addEventListener("keydown", event => {
         const tile = event.target.closest(".menu-tile");
-        const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 };
-        if (!tile || !event.altKey || !Object.hasOwn(offsets, event.key)) return;
+        if (!tile) return;
+        if (!editing) {
+            showView(tile.dataset.view);
+            return;
+        }
+
+        if (selected === tile) {
+            selected.setAttribute("aria-pressed", "false");
+            selected = null;
+            status.textContent = instructions;
+            return;
+        }
+
+        if (!selected) {
+            selected = tile;
+            tile.setAttribute("aria-pressed", "true");
+            status.textContent = "Trykk på kortet du vil bytte plass med.";
+            return;
+        }
+
         const order = tiles();
-        const target = order[order.indexOf(tile) + offsets[event.key]];
-        if (!target) return;
-        event.preventDefault();
-        reorder(tile, target);
-        tile.focus();
+        const first = order.indexOf(selected);
+        const second = order.indexOf(tile);
+        [order[first], order[second]] = [order[second], order[first]];
+        menu.append(...order);
+        tile.focus({ preventScroll: true });
+        selected.setAttribute("aria-pressed", "false");
+        selected = null;
+        status.textContent = "Kortene har byttet plass. Velg to til eller trykk Ferdig.";
     });
 }

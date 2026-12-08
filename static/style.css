@@ -46,9 +46,6 @@ body {
     transition: transform .16s ease, border-color .16s ease, background .16s ease;
 }
 .menu-tile:hover { transform: translateY(-3px); border-color: rgba(56,198,217,.45); background: linear-gradient(145deg, #123c52, #0b2a3d); }
-.menu-tile { user-select: none; -webkit-touch-callout: none; }
-.menu-tile.is-dragging { opacity: .55; cursor: grabbing; }
-.menu-tile.is-drop-target { outline: 2px solid var(--accent); outline-offset: -2px; }
 .menu-tile:active { transform: scale(.985); }
 .menu-tile span:not(.tile-icon) { font-size: 1.2rem; font-weight: 700; }
 .menu-tile small { color: var(--text-muted); margin-top: 5px; }
@@ -171,3 +168,29 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .sailing-bar-row.best .sailing-bar-fill { background: var(--accent); }
 .sailing-bar-row strong { text-align: right; }
 @media (max-width: 760px) { .sailing-layout { grid-template-columns: 1fr; } }
+
+.menu-order-controls { margin-top: 16px; }
+.menu-order-controls .system-note:empty { display: none; }
+.menu-order-button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+}
+.menu-order-button[aria-pressed="true"],
+.menu-grid.is-editing .menu-tile { border-color: var(--accent); }
+.menu-grid.is-editing .menu-tile[aria-pressed="true"] {
+    background: var(--card-hover);
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+}
+.gps-map {
+    display: block;
+    width: 100%;
+    height: clamp(280px, 55vh, 540px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
