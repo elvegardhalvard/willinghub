@@ -215,6 +215,7 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
     inset: 5px;
     display: grid;
     grid-template-columns: 38% 38% 24%;
+    grid-template-rows: 1fr 1fr;
     background: #132b39;
 }
 .boat-zone {
@@ -234,15 +235,29 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
     opacity: var(--glow, 0);
     transition: opacity .15s ease;
 }
-.boat-zone span {
-    padding: 4px 7px;
-    border-radius: 6px;
-    color: #f1f9ff;
-    background: #071722db;
-    font-size: .8rem;
+/* With the bow pointing left, port is below the centerline. */
+.boat-forepeak { grid-area: 1 / 1 / 3 / 2; }
+.boat-port { grid-area: 2 / 2 / 3 / 3; border-top: 1px solid #456375; }
+.boat-starboard { grid-area: 1 / 2 / 2 / 3; }
+.boat-light-button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #658393;
+    border-radius: 50%;
+    color: var(--text);
+    background: #0b2230;
+    cursor: pointer;
+    font-size: 1.25rem;
 }
-.boat-forepeak span { margin-left: 26%; }
+.boat-light-button[aria-pressed="true"] {
+    color: #ffdf9b;
+    border-color: #ffdf9b;
+    background: #38404a;
+}
+.boat-forepeak .boat-light-button { margin-left: 26%; }
 .boat-cockpit {
+    grid-area: 1 / 3 / 3 / 4;
     margin: 22% 15%;
     border: 2px solid #537383;
     border-radius: 9px 22px 22px 9px;
@@ -271,6 +286,48 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .light-slider { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .light-dimmer:focus-within { outline: 2px solid var(--accent-light); outline-offset: 3px; border-radius: 18px; }
 .light-options { display: grid; gap: 8px; grid-template-columns: 1fr auto; align-items: center; margin-top: 12px; font-size: .85rem; }
-.light-options label:first-child, .light-options input[type="range"] { grid-column: 1 / -1; }
+.light-options label[for$="-white"], .light-options input[type="range"] { grid-column: 1 / -1; }
 .light-options output { margin-inline-start: 5px; }
 .light-options input[type="range"] { width: 100%; margin: 0; accent-color: #ffd28e; }
+
+@media (min-width: 761px) {
+    #lights-view .lights-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.has-palette .light-tile { padding-right: 67px; }
+.light-palette-button {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #0b2230;
+    cursor: pointer;
+    font-size: 1.15rem;
+}
+.light-palette-button[aria-expanded="true"] { border-color: var(--accent); }
+.light-palette {
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+}
+.light-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.light-preset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #142f40;
+    color: var(--text);
+    cursor: pointer;
+    font-size: .78rem;
+}
+.light-preset span { width: 12px; height: 12px; border-radius: 50%; background: var(--swatch); }

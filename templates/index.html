@@ -131,37 +131,79 @@
 
         <section id="lights-view" class="app-view" data-title="Lys">
             <h1 class="lights-title">Lys</h1>
-            <div class="boat-model" aria-hidden="true">
-                <div class="boat-hull"></div>
+            <div class="boat-model" role="group" aria-label="Båtmodell sett ovenfra, med baugen til venstre">
+                <div class="boat-hull" aria-hidden="true"></div>
                 <div class="boat-deck">
-                    <div id="forepeak-glow" class="boat-zone boat-forepeak"><span>Forpigg</span></div>
-                    <div id="saloon-glow" class="boat-zone boat-saloon"><span>Salong</span></div>
-                    <div class="boat-cockpit"></div>
+                    <div id="forepeak-glow" class="boat-zone boat-forepeak">
+                        <button type="button" class="boat-light-button" data-boat-light="forepeak" aria-label="Forpigg" aria-pressed="false">☀</button>
+                    </div>
+                    <div id="port-glow" class="boat-zone boat-port">
+                        <button type="button" class="boat-light-button" data-boat-light="port" aria-label="Salong babord" aria-pressed="false">☀</button>
+                    </div>
+                    <div id="starboard-glow" class="boat-zone boat-starboard">
+                        <button type="button" class="boat-light-button" data-boat-light="starboard" aria-label="Salong styrbord" aria-pressed="false">☀</button>
+                    </div>
+                    <div class="boat-cockpit" aria-hidden="true"></div>
                 </div>
             </div>
             <div class="lights-layout">
                 <section data-light-zone="forepeak">
-                    <div class="light-dimmer" data-dimmer>
+                    <div class="light-dimmer">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Forpigg</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
-                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke i forpiggen">
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Forpigg">
                     </div>
                 </section>
-                <section data-light-zone="saloon">
-                    <div class="light-dimmer" data-dimmer>
+                <section data-light-zone="port">
+                    <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
-                            <span class="light-tile-name">Salong</span>
+                            <span class="light-tile-name">Salong babord</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
-                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke i salongen">
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong babord">
+                        <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong babord" aria-expanded="false" aria-controls="port-palette"><span aria-hidden="true">🎨</span></button>
                     </div>
-                    <div class="light-options">
-                        <label for="saloon-white">Varmhvit <output for="saloon-white" id="saloon-white-value">45%</output></label>
-                        <input id="saloon-white" type="range" min="0" max="100" value="45">
-                        <label for="saloon-color">RGB</label>
-                        <input id="saloon-color" type="color" value="#38c6d9">
+                    <div id="port-palette" class="light-palette" hidden>
+                        <div class="light-presets" role="group" aria-label="Forhåndsvalg, Salong babord">
+                            <button type="button" class="light-preset" data-color="#ffd28e" data-white="100" style="--swatch: #ffd28e"><span aria-hidden="true"></span>Varmhvit</button>
+                            <button type="button" class="light-preset" data-color="#38bdf8" data-white="0" style="--swatch: #38bdf8"><span aria-hidden="true"></span>Havblå</button>
+                            <button type="button" class="light-preset" data-color="#55d6a4" data-white="0" style="--swatch: #55d6a4"><span aria-hidden="true"></span>Nordlys</button>
+                            <button type="button" class="light-preset" data-color="#ff9070" data-white="0" style="--swatch: #ff9070"><span aria-hidden="true"></span>Solnedgang</button>
+                            <button type="button" class="light-preset" data-color="#c49aff" data-white="0" style="--swatch: #c49aff"><span aria-hidden="true"></span>Lavendel</button>
+                        </div>
+                        <div class="light-options">
+                            <label for="port-color">Egendefinert farge</label>
+                            <input id="port-color" class="light-color" type="color" value="#38c6d9">
+                            <label for="port-white">Varmhvit <output class="light-white-value" for="port-white">45%</output></label>
+                            <input id="port-white" class="light-white" type="range" min="0" max="100" value="45">
+                        </div>
+                    </div>
+                </section>
+                <section data-light-zone="starboard">
+                    <div class="light-dimmer has-palette">
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Salong styrbord</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong styrbord">
+                        <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong styrbord" aria-expanded="false" aria-controls="starboard-palette"><span aria-hidden="true">🎨</span></button>
+                    </div>
+                    <div id="starboard-palette" class="light-palette" hidden>
+                        <div class="light-presets" role="group" aria-label="Forhåndsvalg, Salong styrbord">
+                            <button type="button" class="light-preset" data-color="#ffd28e" data-white="100" style="--swatch: #ffd28e"><span aria-hidden="true"></span>Varmhvit</button>
+                            <button type="button" class="light-preset" data-color="#38bdf8" data-white="0" style="--swatch: #38bdf8"><span aria-hidden="true"></span>Havblå</button>
+                            <button type="button" class="light-preset" data-color="#55d6a4" data-white="0" style="--swatch: #55d6a4"><span aria-hidden="true"></span>Nordlys</button>
+                            <button type="button" class="light-preset" data-color="#ff9070" data-white="0" style="--swatch: #ff9070"><span aria-hidden="true"></span>Solnedgang</button>
+                            <button type="button" class="light-preset" data-color="#c49aff" data-white="0" style="--swatch: #c49aff"><span aria-hidden="true"></span>Lavendel</button>
+                        </div>
+                        <div class="light-options">
+                            <label for="starboard-color">Egendefinert farge</label>
+                            <input id="starboard-color" class="light-color" type="color" value="#38c6d9">
+                            <label for="starboard-white">Varmhvit <output class="light-white-value" for="starboard-white">45%</output></label>
+                            <input id="starboard-white" class="light-white" type="range" min="0" max="100" value="45">
+                        </div>
                     </div>
                 </section>
             </div>
