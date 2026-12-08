@@ -2,8 +2,9 @@
 <html lang="no">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#06141f">
+    <meta name="color-scheme" content="dark">
     <title>Willing Hub</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -129,34 +130,42 @@
         </section>
 
         <section id="lights-view" class="app-view" data-title="Lys">
-            <p class="system-note">Demomodus. Kontrollene viser hvordan taklyset kan styres når LED-kontrollerne er koblet til.</p>
+            <h1 class="lights-title">Lys</h1>
+            <div class="boat-model" aria-hidden="true">
+                <div class="boat-hull"></div>
+                <div class="boat-deck">
+                    <div id="forepeak-glow" class="boat-zone boat-forepeak"><span>Forpigg</span></div>
+                    <div id="saloon-glow" class="boat-zone boat-saloon"><span>Salong</span></div>
+                    <div class="boat-cockpit"></div>
+                </div>
+            </div>
             <div class="lights-layout">
-                <section class="card control-card" data-light-zone>
-                    <div class="card-header">
-                        <h2>Forpigg</h2>
-                        <button class="power-button" type="button" aria-label="Taklys i forpigg" aria-pressed="false">AV</button>
+                <section data-light-zone="forepeak">
+                    <div class="light-dimmer" data-dimmer>
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Forpigg</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke i forpiggen">
                     </div>
-                    <label class="slider-row" for="forepeak-brightness">
-                        <span><strong>Varmhvit lysstyrke</strong><output for="forepeak-brightness">70%</output></span>
-                        <input id="forepeak-brightness" type="range" min="0" max="100" value="70">
-                    </label>
                 </section>
-                <section class="card control-card" data-light-zone>
-                    <div class="card-header">
-                        <h2>Salong</h2>
-                        <button class="power-button" type="button" aria-label="Taklys i salong" aria-pressed="false">AV</button>
+                <section data-light-zone="saloon">
+                    <div class="light-dimmer" data-dimmer>
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Salong</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke i salongen">
                     </div>
-                    <label class="slider-row" for="saloon-brightness">
-                        <span><strong>Lysstyrke</strong><output for="saloon-brightness">70%</output></span>
-                        <input id="saloon-brightness" type="range" min="0" max="100" value="70">
-                    </label>
-                    <label class="slider-row" for="saloon-white">
-                        <span><strong>Varmhvit</strong><output for="saloon-white">45%</output></span>
+                    <div class="light-options">
+                        <label for="saloon-white">Varmhvit <output for="saloon-white" id="saloon-white-value">45%</output></label>
                         <input id="saloon-white" type="range" min="0" max="100" value="45">
-                    </label>
-                    <label class="color-row"><span><strong>Farge</strong></span><input type="color" value="#38c6d9" aria-label="Velg lysfarge i salongen"></label>
+                        <label for="saloon-color">RGB</label>
+                        <input id="saloon-color" type="color" value="#38c6d9">
+                    </div>
                 </section>
             </div>
+            <p class="system-note">Demomodus. Trykk for av/på, dra sidelengs for å dimme.</p>
         </section>
 
         <section id="internet-view" class="app-view" data-title="Internett">
