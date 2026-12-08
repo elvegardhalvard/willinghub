@@ -8,30 +8,15 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <header class="app-header">
-        <button id="backButton" class="back-button" type="button" aria-label="Tilbake til hjem" hidden>‹</button>
-        <div>
-            <span class="eyebrow">WILLING HUB</span>
-            <h1 id="pageTitle">Hjem</h1>
-        </div>
-        <div id="connection-status" class="connection-status" aria-live="polite">kobler til</div>
-    </header>
-
     <main class="app-shell">
+        <button id="backButton" class="back-button" type="button" aria-label="Tilbake til hjem" hidden>‹</button>
         <section id="home-view" class="app-view active" data-title="Hjem">
             <div class="home-intro">
-                <p class="eyebrow">BÅTSYSTEMER</p>
+                <p class="eyebrow">WILLING HUB</p>
                 <h2>Hiv o Hoi.</h2>
-                <p>Velg et system for å åpne kontrollpanelet.</p>
             </div>
 
             <nav class="menu-grid" aria-label="Hovedmeny">
-                <button class="menu-tile favorite" type="button" data-view="favorite-1-view">
-                    <span class="tile-icon">★</span><span>Favoritt 1</span><small>Din hurtigvisning</small>
-                </button>
-                <button class="menu-tile favorite" type="button" data-view="favorite-2-view">
-                    <span class="tile-icon">★</span><span>Favoritt 2</span><small>Din hurtigvisning</small>
-                </button>
                 <button class="menu-tile" type="button" data-view="navigation-view">
                     <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot og kurs</small>
                 </button>
@@ -54,14 +39,6 @@
                     <span class="tile-icon" aria-hidden="true">⌖</span><span>GPS</span><small>Garmin GPSMAP 723</small>
                 </button>
             </nav>
-        </section>
-
-        <section id="favorite-1-view" class="app-view" data-title="Favoritt 1">
-            <div class="empty-state card"><span>★</span><h2>Favoritt 1</h2><p>Her kan vi senere samle kontrollene du bruker mest.</p></div>
-        </section>
-
-        <section id="favorite-2-view" class="app-view" data-title="Favoritt 2">
-            <div class="empty-state card"><span>★</span><h2>Favoritt 2</h2><p>Denne siden er klar for en egen hurtigvisning.</p></div>
         </section>
 
         <section id="navigation-view" class="app-view" data-title="Navigasjon">

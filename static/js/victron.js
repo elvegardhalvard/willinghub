@@ -108,19 +108,9 @@ export async function updateLiveData() {
         );
 
 
-        setText(
-            ["connection-status"],
-            "online"
-        );
-
     }
 
     catch (error) {
-
-        setText(
-            ["connection-status"],
-            "offline"
-        );
 
 
         console.error(
