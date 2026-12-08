@@ -45,7 +45,13 @@
                     <span class="tile-icon">⌁</span><span>HVAC</span><small>Varme og ventilasjon</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="lights-view">
-                    <span class="tile-icon">☼</span><span>Lys</span><small>Soner, farger og effekter</small>
+                    <span class="tile-icon">☼</span><span>Lys</span><small>Forpigg og salong</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="internet-view">
+                    <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="gps-view">
+                    <span class="tile-icon" aria-hidden="true">⌖</span><span>GPS</span><small>Garmin GPSMAP 723</small>
                 </button>
             </nav>
         </section>
@@ -142,31 +148,65 @@
         </section>
 
         <section id="lights-view" class="app-view" data-title="Lys">
-            <div class="section-heading"><p class="eyebrow">BELYSNING</p><h2>Lys</h2></div>
+            <p class="system-note">Demomodus. Kontrollene viser hvordan taklyset kan styres når LED-kontrollerne er koblet til.</p>
             <div class="lights-layout">
-                <section class="card control-card">
-                    <div class="card-header"><div><span class="card-kicker">ALLE SONER</span><h2>Hovedstyring</h2></div><button id="lightsPower" class="power-button active" type="button" aria-pressed="true">PÅ</button></div>
-                    <label class="slider-row"><span><strong>Lysstyrke</strong><output id="brightnessOutput">70%</output></span><input id="brightnessSlider" type="range" min="0" max="100" value="70"></label>
-                    <label class="slider-row"><span><strong>Hvitt lys</strong><output id="whiteOutput">45%</output></span><input id="whiteSlider" type="range" min="0" max="100" value="45"></label>
-                    <label class="color-row"><span><strong>Farge</strong><small>RGB-belysning</small></span><input id="lightColor" type="color" value="#38c6d9" aria-label="Velg lysfarge"></label>
-                </section>
-                <section class="card">
-                    <div class="card-header"><div><span class="card-kicker">RGBIC</span><h2>Effekter</h2></div></div>
-                    <div class="scene-grid" id="sceneGrid">
-                        <button class="scene-button active" type="button" data-scene="Rolig"><span class="scene-swatch calm"></span>Rolig</button>
-                        <button class="scene-button" type="button" data-scene="Basseng"><span class="scene-swatch pool"></span>Basseng</button>
-                        <button class="scene-button" type="button" data-scene="Kveld"><span class="scene-swatch evening"></span>Kveld</button>
-                        <button class="scene-button" type="button" data-scene="Natt"><span class="scene-swatch night"></span>Natt</button>
+                <section class="card control-card" data-light-zone>
+                    <div class="card-header">
+                        <h2>Forpigg</h2>
+                        <button class="power-button" type="button" aria-label="Taklys i forpigg" aria-pressed="false">AV</button>
                     </div>
-                    <p class="system-note">Styringen er klar i grensesnittet, men sender foreløpig ikke kommandoer til LED-kontrolleren.</p>
+                    <label class="slider-row" for="forepeak-brightness">
+                        <span><strong>Varmhvit lysstyrke</strong><output for="forepeak-brightness">70%</output></span>
+                        <input id="forepeak-brightness" type="range" min="0" max="100" value="70">
+                    </label>
                 </section>
-                <section class="card zones-card">
-                    <div class="card-header"><div><span class="card-kicker">SONER</span><h2>Individuell styring</h2></div></div>
-                    <div class="zone-list">
-                        <label><span>Tak babord</span><input type="checkbox" checked></label><label><span>Tak styrbord</span><input type="checkbox" checked></label><label><span>Salongsofa</span><input type="checkbox" checked></label><label><span>Stemningslys</span><input type="checkbox"></label>
+                <section class="card control-card" data-light-zone>
+                    <div class="card-header">
+                        <h2>Salong</h2>
+                        <button class="power-button" type="button" aria-label="Taklys i salong" aria-pressed="false">AV</button>
                     </div>
+                    <label class="slider-row" for="saloon-brightness">
+                        <span><strong>Lysstyrke</strong><output for="saloon-brightness">70%</output></span>
+                        <input id="saloon-brightness" type="range" min="0" max="100" value="70">
+                    </label>
+                    <label class="slider-row" for="saloon-white">
+                        <span><strong>Varmhvit</strong><output for="saloon-white">45%</output></span>
+                        <input id="saloon-white" type="range" min="0" max="100" value="45">
+                    </label>
+                    <label class="color-row"><span><strong>Farge</strong></span><input type="color" value="#38c6d9" aria-label="Velg lysfarge i salongen"></label>
                 </section>
             </div>
+        </section>
+
+        <section id="internet-view" class="app-view" data-title="Internett">
+            <section class="card">
+                <div class="card-header">
+                    <div><span class="card-kicker">TELTONIKA RUT200</span><h2>Internett</h2></div>
+                    <span class="status-pill">Venter på tilkobling</span>
+                </div>
+                <div class="zone-list">
+                        <div><span class="metric-label">Internettstatus</span><strong>—</strong></div>
+                        <div><span class="metric-label">Aktiv forbindelse</span><strong>—</strong></div>
+                        <div><span class="metric-label">Mobilsignal</span><strong>—</strong></div>
+                </div>
+                <p class="system-note">Ruterstatus blir tilgjengelig når RUT200 er koblet til Willing Hub.</p>
+            </section>
+        </section>
+
+        <section id="gps-view" class="app-view" data-title="GPS">
+            <section class="card">
+                <div class="card-header">
+                    <div><span class="card-kicker">GARMIN GPSMAP 723</span><h2>GPS</h2></div>
+                    <span class="status-pill">Venter på tilkobling</span>
+                </div>
+                <div class="zone-list">
+                        <div><span class="metric-label">Breddegrad</span><strong>—</strong></div>
+                        <div><span class="metric-label">Lengdegrad</span><strong>—</strong></div>
+                        <div><span class="metric-label">Fart over grunn</span><strong>—</strong></div>
+                        <div><span class="metric-label">Kurs over grunn</span><strong>—</strong></div>
+                </div>
+                <p class="system-note">Posisjon, fart og kurs blir tilgjengelig når Pi mottar NMEA 0183-data fra Garmin.</p>
+            </section>
         </section>
     </main>
 
