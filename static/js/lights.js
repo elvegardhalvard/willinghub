@@ -4,7 +4,7 @@ export function initLights() {
         const slider = zone.querySelector(".light-slider");
         const status = zone.querySelector(".light-tile-status");
         const glow = document.getElementById(zone.dataset.lightZone + "-glow");
-        const modelButton = glow.querySelector(".boat-light-button");
+        const modelButton = document.querySelector(`[data-boat-light="${zone.dataset.lightZone}"]`);
         const paletteButton = zone.querySelector(".light-palette-button");
         const palette = zone.querySelector(".light-palette");
         const color = zone.querySelector(".light-color");

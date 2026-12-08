@@ -31,7 +31,7 @@
                     <span class="tile-icon">⌁</span><span>HVAC</span><small>Varme og ventilasjon</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="lights-view">
-                    <span class="tile-icon">☼</span><span>Lys</span><small>Forpigg og salong</small>
+                    <span class="tile-icon">☼</span><span>Lys</span><small>Totalt <span class="light-power-total" id="lightPowerTotal">– W</span></small>
                 </button>
                 <button class="menu-tile" type="button" data-view="internet-view">
                     <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
@@ -131,6 +131,29 @@
                     </div>
                     <div class="card-hint">Trykk for historikk <span>→</span></div>
                 </section>
+
+                <section class="card charger-card">
+                    <div class="card-header">
+                        <div><span class="card-kicker">VICTRON BLUE SMART</span><h2>Smartlader</h2></div>
+                        <span class="status-pill">Venter på data</span>
+                    </div>
+                    <div class="control-row charger-control">
+                        <div><strong>Smartplugg</strong><small>Demomodus</small></div>
+                        <button id="chargerPlugPower" class="power-button" type="button" aria-label="Smartplugg for laderen, demomodus" aria-pressed="false">AV</button>
+                    </div>
+                    <div class="detail-grid charger-metrics">
+                        <div class="metric"><span class="metric-label">Ladespenning</span><strong><span id="chargerVoltage">–</span> <small>V</small></strong></div>
+                        <div class="metric"><span class="metric-label">Ladestrøm</span><strong><span id="chargerCurrent">–</span> <small>A</small></strong></div>
+                        <div class="metric"><span class="metric-label">Ladeeffekt</span><strong><span id="chargerPower">–</span> <small>W</small></strong></div>
+                        <div class="metric"><span class="metric-label">Ladefase</span><strong id="chargerStage">–</strong></div>
+                    </div>
+                    <h3>Levert til batteriet</h3>
+                    <div class="detail-grid charger-history">
+                        <div class="metric"><span class="metric-label">Siste 24 t</span><strong><span id="chargerEnergyDay">–</span> <small>kWh</small></strong></div>
+                        <div class="metric"><span class="metric-label">Siste 7 dager</span><strong><span id="chargerEnergyWeek">–</span> <small>kWh</small></strong></div>
+                        <div class="metric"><span class="metric-label">Totalt</span><strong><span id="chargerEnergyTotal">–</span> <small>kWh</small></strong></div>
+                    </div>
+                </section>
             </div>
         </section>
 
@@ -151,19 +174,19 @@
                 <div class="boat-hull" aria-hidden="true"></div>
                 <div class="boat-deck">
                     <div id="forepeak-glow" class="boat-zone boat-forepeak">
-                        <button type="button" class="boat-light-button" data-boat-light="forepeak" aria-label="Forpigg" aria-pressed="false">☀</button>
                     </div>
                     <div id="port-glow" class="boat-zone boat-port">
-                        <button type="button" class="boat-light-button" data-boat-light="port" aria-label="Salong babord" aria-pressed="false">☀</button>
                     </div>
                     <div id="starboard-glow" class="boat-zone boat-starboard">
-                        <button type="button" class="boat-light-button" data-boat-light="starboard" aria-label="Salong styrbord" aria-pressed="false">☀</button>
                     </div>
                     <div class="boat-cockpit" aria-hidden="true"></div>
                 </div>
                 <div id="underwater-glow" class="boat-underwater">
-                    <button type="button" class="boat-light-button" aria-label="Undervannslys" aria-pressed="false">☀</button>
                 </div>
+                <button type="button" class="boat-light-button" data-boat-light="forepeak" aria-label="Forpigg" aria-pressed="false"></button>
+                <button type="button" class="boat-light-button" data-boat-light="port" aria-label="Salong babord" aria-pressed="false"></button>
+                <button type="button" class="boat-light-button" data-boat-light="starboard" aria-label="Salong styrbord" aria-pressed="false"></button>
+                <button type="button" class="boat-light-button" data-boat-light="underwater" aria-label="Undervannslys" aria-pressed="false"></button>
             </div>
             <div class="lights-layout">
                 <section data-light-zone="forepeak">
@@ -171,6 +194,7 @@
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Forpigg</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
+                            <span id="forepeak-power" class="light-power">– W</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Forpigg">
                     </div>
@@ -180,6 +204,7 @@
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Salong babord</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
+                            <span id="port-power" class="light-power">– W</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong babord">
                         <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong babord" aria-expanded="false" aria-controls="port-palette"><span aria-hidden="true">🎨</span></button>
@@ -205,6 +230,7 @@
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Salong styrbord</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
+                            <span id="starboard-power" class="light-power">– W</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong styrbord">
                         <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong styrbord" aria-expanded="false" aria-controls="starboard-palette"><span aria-hidden="true">🎨</span></button>
@@ -230,6 +256,7 @@
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Undervannslys</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
+                            <span id="underwater-power" class="light-power">– W</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Undervannslys">
                         <button type="button" class="light-palette-button" aria-label="Fargepalett, Undervannslys" aria-expanded="false" aria-controls="underwater-palette"><span aria-hidden="true">🎨</span></button>
