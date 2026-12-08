@@ -30,8 +30,10 @@
                 <button class="menu-tile" type="button" data-view="hvac-view">
                     <span class="tile-icon">⌁</span><span>HVAC</span><small>Varme og ventilasjon</small>
                 </button>
-                <button class="menu-tile" type="button" data-view="lights-view">
-                    <span class="tile-icon">☼</span><span>Lys</span><small>Totalt <span class="light-power-total" id="lightPowerTotal">– W</span></small>
+                <button class="menu-tile lights-menu-tile" type="button" data-view="lights-view">
+                    <span class="tile-icon" aria-hidden="true">☼</span>
+                    <strong class="light-power-total" id="lightPowerTotal">– W</strong>
+                    <span class="lights-menu-label">Lys <small>· Totalt</small></span>
                 </button>
                 <button class="menu-tile" type="button" data-view="internet-view">
                     <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
@@ -183,18 +185,18 @@
                 </div>
                 <div id="underwater-glow" class="boat-underwater">
                 </div>
-                <button type="button" class="boat-light-button" data-boat-light="forepeak" aria-label="Forpigg" aria-pressed="false"></button>
-                <button type="button" class="boat-light-button" data-boat-light="port" aria-label="Salong babord" aria-pressed="false"></button>
-                <button type="button" class="boat-light-button" data-boat-light="starboard" aria-label="Salong styrbord" aria-pressed="false"></button>
-                <button type="button" class="boat-light-button" data-boat-light="underwater" aria-label="Undervannslys" aria-pressed="false"></button>
+                <button type="button" class="boat-light-button" data-boat-light="forepeak" aria-label="Forpigg" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+                <button type="button" class="boat-light-button" data-boat-light="port" aria-label="Salong babord" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+                <button type="button" class="boat-light-button" data-boat-light="starboard" aria-label="Salong styrbord" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+                <button type="button" class="boat-light-button" data-boat-light="underwater" aria-label="Undervannslys" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
             </div>
             <div class="lights-layout">
                 <section data-light-zone="forepeak">
                     <div class="light-dimmer">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Forpigg</span>
-                            <span class="light-tile-status" aria-hidden="true">Av</span>
                             <span id="forepeak-power" class="light-power">– W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Forpigg">
                     </div>
@@ -203,8 +205,8 @@
                     <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Salong babord</span>
-                            <span class="light-tile-status" aria-hidden="true">Av</span>
                             <span id="port-power" class="light-power">– W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong babord">
                         <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong babord" aria-expanded="false" aria-controls="port-palette"><span aria-hidden="true">🎨</span></button>
@@ -229,8 +231,8 @@
                     <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Salong styrbord</span>
-                            <span class="light-tile-status" aria-hidden="true">Av</span>
                             <span id="starboard-power" class="light-power">– W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong styrbord">
                         <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong styrbord" aria-expanded="false" aria-controls="starboard-palette"><span aria-hidden="true">🎨</span></button>
@@ -255,8 +257,8 @@
                     <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Undervannslys</span>
-                            <span class="light-tile-status" aria-hidden="true">Av</span>
                             <span id="underwater-power" class="light-power">– W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Undervannslys">
                         <button type="button" class="light-palette-button" aria-label="Fargepalett, Undervannslys" aria-expanded="false" aria-controls="underwater-palette"><span aria-hidden="true">🎨</span></button>
