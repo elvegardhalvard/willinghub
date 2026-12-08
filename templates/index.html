@@ -19,7 +19,7 @@
 
             <nav id="homeMenu" class="menu-grid" aria-label="Hovedmeny">
                 <button class="menu-tile" type="button" data-view="navigation-view">
-                    <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot og kurs</small>
+                    <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot, GPS og kart</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="sailing-view">
                     <span class="tile-icon">◢</span><span>Kryssvinkel</span><small>Finn beste fremdrift mot vinden</small>
@@ -35,9 +35,6 @@
                 </button>
                 <button class="menu-tile" type="button" data-view="internet-view">
                     <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
-                </button>
-                <button class="menu-tile" type="button" data-view="gps-view">
-                    <span class="tile-icon" aria-hidden="true">⌖</span><span>GPS</span><small>Garmin GPSMAP 723</small>
                 </button>
             </nav>
             <div class="menu-order-controls">
@@ -62,6 +59,25 @@
                     <button id="standbyButton" class="mode-button" type="button">STANDBY</button>
                     <button id="autoButton" class="mode-button primary-button" type="button">AUTO</button>
                 </div>
+            </section>
+            <section class="card">
+                <div class="card-header">
+                    <div><span class="card-kicker">GARMIN GPSMAP 723</span><h2>Koordinater</h2></div>
+                    <span class="status-pill">Venter på tilkobling</span>
+                </div>
+                <div class="zone-list">
+                        <div><span class="metric-label">Breddegrad</span><strong>—</strong></div>
+                        <div><span class="metric-label">Lengdegrad</span><strong>—</strong></div>
+                        <div><span class="metric-label">Fart over grunn</span><strong>—</strong></div>
+                        <div><span class="metric-label">Kurs over grunn</span><strong>—</strong></div>
+                </div>
+                <p class="system-note">Posisjon, fart og kurs blir tilgjengelig når Pi mottar NMEA 0183-data fra Garmin.</p>
+            </section>
+            <section class="card">
+                <div class="card-header"><h2>Kart</h2></div>
+                <iframe id="gpsMap" class="gps-map" title="Kart over Oslofjorden"
+                    data-src="https://www.openstreetmap.org/export/embed.html?bbox=10.17%2C59.32%2C10.95%2C60.02&amp;layer=mapnik"></iframe>
+                <p class="system-note">Kartet krever internett. Båtmarkøren venter på GPS-data fra Garmin.</p>
             </section>
         </section>
 
@@ -145,6 +161,9 @@
                     </div>
                     <div class="boat-cockpit" aria-hidden="true"></div>
                 </div>
+                <div id="underwater-glow" class="boat-underwater">
+                    <button type="button" class="boat-light-button" aria-label="Undervannslys" aria-pressed="false">☀</button>
+                </div>
             </div>
             <div class="lights-layout">
                 <section data-light-zone="forepeak">
@@ -206,6 +225,31 @@
                         </div>
                     </div>
                 </section>
+                <section data-light-zone="underwater">
+                    <div class="light-dimmer has-palette">
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Undervannslys</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Undervannslys">
+                        <button type="button" class="light-palette-button" aria-label="Fargepalett, Undervannslys" aria-expanded="false" aria-controls="underwater-palette"><span aria-hidden="true">🎨</span></button>
+                    </div>
+                    <div id="underwater-palette" class="light-palette" hidden>
+                        <div class="light-presets" role="group" aria-label="Forhåndsvalg, Undervannslys">
+                            <button type="button" class="light-preset" data-color="#ffd28e" data-white="100" style="--swatch: #ffd28e"><span aria-hidden="true"></span>Varmhvit</button>
+                            <button type="button" class="light-preset" data-color="#38bdf8" data-white="0" style="--swatch: #38bdf8"><span aria-hidden="true"></span>Havblå</button>
+                            <button type="button" class="light-preset" data-color="#55d6a4" data-white="0" style="--swatch: #55d6a4"><span aria-hidden="true"></span>Nordlys</button>
+                            <button type="button" class="light-preset" data-color="#ff9070" data-white="0" style="--swatch: #ff9070"><span aria-hidden="true"></span>Solnedgang</button>
+                            <button type="button" class="light-preset" data-color="#c49aff" data-white="0" style="--swatch: #c49aff"><span aria-hidden="true"></span>Lavendel</button>
+                        </div>
+                        <div class="light-options">
+                            <label for="underwater-color">Egendefinert farge</label>
+                            <input id="underwater-color" class="light-color" type="color" value="#38bdf8">
+                            <label for="underwater-white">Varmhvit <output class="light-white-value" for="underwater-white">0%</output></label>
+                            <input id="underwater-white" class="light-white" type="range" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                </section>
             </div>
             <p class="system-note">Demomodus. Trykk for av/på, dra sidelengs for å dimme.</p>
         </section>
@@ -225,24 +269,6 @@
             </section>
         </section>
 
-        <section id="gps-view" class="app-view" data-title="GPS">
-            <section class="card">
-                <div class="card-header">
-                    <div><span class="card-kicker">GARMIN GPSMAP 723</span><h2>GPS</h2></div>
-                    <span class="status-pill">Venter på tilkobling</span>
-                </div>
-                <div class="zone-list">
-                        <div><span class="metric-label">Breddegrad</span><strong>—</strong></div>
-                        <div><span class="metric-label">Lengdegrad</span><strong>—</strong></div>
-                        <div><span class="metric-label">Fart over grunn</span><strong>—</strong></div>
-                        <div><span class="metric-label">Kurs over grunn</span><strong>—</strong></div>
-                </div>
-                <p class="system-note">Posisjon, fart og kurs blir tilgjengelig når Pi mottar NMEA 0183-data fra Garmin.</p>
-                <iframe id="gpsMap" class="gps-map" title="Kart over Oslofjorden"
-                    data-src="https://www.openstreetmap.org/export/embed.html?bbox=10.17%2C59.32%2C10.95%2C60.02&amp;layer=mapnik"></iframe>
-                <p class="system-note">Kartet krever internett. Båtmarkøren venter på GPS-data fra Garmin.</p>
-            </section>
-        </section>
     </main>
 
     <footer><span>Willing Hub</span><span>lokalt båtnettverk</span></footer>

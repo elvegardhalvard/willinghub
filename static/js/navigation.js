@@ -1,13 +1,14 @@
 const HOME_VIEW = "home-view";
 
 function showView(viewId, updateHash = true) {
-    const target = document.getElementById(viewId) || document.getElementById(HOME_VIEW);
+    const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
+    const target = document.getElementById(resolvedView) || document.getElementById(HOME_VIEW);
 
     document.querySelectorAll(".app-view").forEach(view => {
         view.classList.toggle("active", view === target);
     });
 
-    if (target.id === "gps-view") {
+    if (target.id === "navigation-view") {
         const map = document.getElementById("gpsMap");
         if (!map.hasAttribute("src")) map.src = map.dataset.src;
     }

@@ -291,7 +291,7 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .light-options input[type="range"] { width: 100%; margin: 0; accent-color: #ffd28e; }
 
 @media (min-width: 761px) {
-    #lights-view .lights-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #lights-view .lights-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .has-palette .light-tile { padding-right: 67px; }
 .light-palette-button {
@@ -331,3 +331,27 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
     font-size: .78rem;
 }
 .light-preset span { width: 12px; height: 12px; border-radius: 50%; background: var(--swatch); }
+
+#navigation-view > .card + .card { margin-top: 16px; }
+.boat-hull { right: 44px; }
+.boat-deck { right: 49px; }
+.boat-underwater {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 76px;
+    display: flex;
+    align-items: center;
+    padding-left: 7px;
+    isolation: isolate;
+}
+.boat-underwater::before {
+    position: absolute;
+    z-index: -1;
+    inset: 4% 0 4% 20px;
+    content: "";
+    background: radial-gradient(ellipse at left center, var(--light-color, #38bdf8), transparent 72%);
+    opacity: var(--glow, 0);
+    transition: opacity .15s ease;
+}
