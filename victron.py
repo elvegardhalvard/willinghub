@@ -3,6 +3,8 @@ import threading
 from collections import deque
 import sqlite3
 from pathlib import Path
+from datetime import datetime, time as midnight, timedelta
+from zoneinfo import ZoneInfo
 
 
 class VictronData:
@@ -309,10 +311,56 @@ class VictronHistory:
         ]
 
 
+    def solar_energy_by_period(self, period, now=None):
+        zone = ZoneInfo("Europe/Oslo")
+        now = time.time() if now is None else now
+        today = datetime.fromtimestamp(now, zone).date()
+        if period == "day":
+            boundaries = [today + timedelta(days=offset) for offset in range(-29, 2)]
+        elif period == "week":
+            monday = today - timedelta(days=today.weekday())
+            boundaries = [monday + timedelta(weeks=offset) for offset in range(-15, 2)]
+        elif period == "month":
+            month = today.year * 12 + today.month - 1
+            boundaries = [
+                today.replace(year=index // 12, month=index % 12 + 1, day=1)
+                for index in range(month - 11, month + 2)
+            ]
+        else:
+            raise ValueError("Unknown solar period")
+
+        points = []
+        with sqlite3.connect(self.db_path) as connection:
+            for start, end in zip(boundaries, boundaries[1:]):
+                lower = datetime.combine(start, midnight.min, zone).timestamp()
+                upper = datetime.combine(end, midnight.min, zone).timestamp()
+                # Each stored value is the average power for a nominal 30-second interval.
+                # Missing rows contribute no energy and empty periods remain null.
+                energy = connection.execute(
+                    """
+                    SELECT SUM(solar) * 30.0 / 3600000
+                    FROM victron_history
+                    WHERE timestamp >= ? AND timestamp < ? AND timestamp <= ?
+                    """,
+                    (lower, upper, now),
+                ).fetchone()[0]
+                if period == "week":
+                    iso = start.isocalendar()
+                    label = f"Uke {iso.week} ({iso.year})"
+                elif period == "month":
+                    label = start.strftime("%m.%Y")
+                else:
+                    label = start.strftime("%d.%m.")
+                points.append({"label": label, "energy_kwh": energy})
+        return points
+
     def to_list(
         self,
         range_name="minute"
     ):
+
+        if range_name in {"solar-day", "solar-week", "solar-month"}:
+            return self.solar_energy_by_period(range_name.split("-", 1)[1])
 
         now = time.time()
 
