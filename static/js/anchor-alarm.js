@@ -1,6 +1,5 @@
 const LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
 const DEMO_POSITION = [59.9003, 10.6809];
-const DRIFT_POSITION = [59.9016, 10.6809];
 let map;
 let loading;
 
@@ -41,14 +40,16 @@ export function showAnchorAlarm() {
 
 function initAnchorMap(L) {
     const setButton = document.getElementById("anchorSet");
-    const cancel = document.getElementById("anchorCancel");
+    const options = document.getElementById("anchorOptions");
+    const dialog = document.getElementById("anchorOptionsDialog");
+    const radiusRow = document.getElementById("anchorRadiusRow");
+    const homeCard = document.getElementById("anchorHomeCard");
+    const homeStatus = document.getElementById("anchorHomeStatus");
     const clear = document.getElementById("anchorClear");
-    const drift = document.getElementById("anchorDrift");
     const pin = document.getElementById("anchorPin");
     const radius = document.getElementById("anchorRadius");
     const radiusValue = document.getElementById("anchorRadiusValue");
     const status = document.getElementById("anchorStatus");
-    const flash = document.getElementById("anchorFlash");
     const sound = document.getElementById("anchorAudio");
 
     map = L.map("anchorMap").setView(DEMO_POSITION, 17);
@@ -61,7 +62,8 @@ function initAnchorMap(L) {
     let circle;
     let choosing = false;
     let outside = false;
-    let drifting = false;
+    let preview;
+    let confirmedRadius = Number(radius.value);
     let audio;
 
     function unlockAudio() {
@@ -91,23 +93,37 @@ function initAnchorMap(L) {
         if (alarm && !outside) playAlarm();
         outside = alarm;
         status.classList.toggle("is-outside", alarm);
-        status.classList.toggle("is-flashing", alarm && flash.checked);
         circle?.setStyle({ color: alarm ? "#e65b45" : "#1a9cd9" });
+        homeCard.classList.toggle("is-monitoring", Boolean(circle));
+        homeStatus.hidden = !circle;
         status.textContent = choosing ? "Dra kartet til pekeren ligger over ankeret, og trykk Sett."
-            : alarm ? `Utenfor radius · ${Math.round(distance)} m fra ankeret`
-            : circle ? `Innenfor radius · ${Math.round(distance)} m fra ankeret`
+            : alarm ? `Utenfor radius · ${Math.round(distance)} m fra ankeret (simulert posisjon)`
+            : circle ? `Innenfor radius · ${Math.round(distance)} m fra ankeret (simulert posisjon)`
             : "Sett ankerposisjonen for å prøve alarmen.";
     }
 
     function setChoosing(active) {
         choosing = active;
         pin.hidden = !active;
-        cancel.hidden = !active;
+        radiusRow.hidden = !active;
+        options.textContent = active ? "Avbryt" : "Velg varsling";
+        if (active) options.removeAttribute("aria-haspopup");
+        else options.setAttribute("aria-haspopup", "dialog");
         clear.hidden = active || !circle;
-        drift.hidden = active || !circle;
+        if (active) {
+            preview = L.circle(map.getCenter(), {
+                radius: Number(radius.value), color: "#72d2ad", dashArray: "6 6",
+                fillOpacity: 0.1, interactive: false
+            }).addTo(map);
+        } else if (preview) {
+            preview.remove();
+            preview = null;
+        }
         setButton.textContent = active ? "Sett" : "Sett posisjon";
         setButton.classList.toggle("is-setting", active);
     }
+
+    map.on("move", () => preview?.setLatLng(map.getCenter()));
 
     setButton.addEventListener("click", async () => {
         if (!choosing) {
@@ -115,15 +131,25 @@ function initAnchorMap(L) {
             setChoosing(true);
         } else {
             const center = map.getCenter();
-            if (circle) circle.setLatLng(center);
-            else circle = L.circle(center, { radius: Number(radius.value), fillOpacity: 0.15 }).addTo(map);
+            confirmedRadius = Number(radius.value);
+            if (circle) circle.setLatLng(center).setRadius(confirmedRadius);
+            else circle = L.circle(center, { radius: confirmedRadius, fillOpacity: 0.15 }).addTo(map);
             outside = false;
             setChoosing(false);
             await unlockAudio();
         }
         updateAlarm();
     });
-    cancel.addEventListener("click", () => { setChoosing(false); updateAlarm(); });
+    options.addEventListener("click", () => {
+        if (!choosing) {
+            dialog.showModal();
+            return;
+        }
+        radius.value = circle?.getRadius() ?? confirmedRadius;
+        radiusValue.value = `${radius.value} m`;
+        setChoosing(false);
+        updateAlarm();
+    });
     clear.addEventListener("click", () => {
         circle.remove();
         circle = null;
@@ -133,17 +159,8 @@ function initAnchorMap(L) {
     });
     radius.addEventListener("input", () => {
         radiusValue.value = `${radius.value} m`;
-        circle?.setRadius(Number(radius.value));
-        updateAlarm();
+        preview?.setRadius(Number(radius.value));
     });
-    drift.addEventListener("click", async () => {
-        await unlockAudio();
-        drifting = !drifting;
-        boat.setLatLng(drifting ? DRIFT_POSITION : DEMO_POSITION);
-        drift.textContent = drifting ? "Tilbake til startposisjon" : "Simuler avdrift";
-        updateAlarm();
-    });
-    flash.addEventListener("change", updateAlarm);
     sound.addEventListener("change", async () => {
         await unlockAudio();
         if (outside) playAlarm();

@@ -420,7 +420,6 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .anchor-actions, .anchor-alert-options { display: flex; flex-wrap: wrap; gap: 10px; }
 .anchor-actions button { min-height: 44px; }
 .anchor-actions button[hidden] { display: none; }
-.anchor-actions button.is-setting { background: #ffce78; color: #172431; }
 .anchor-map-frame { position: relative; isolation: isolate; margin-top: 14px; }
 #anchorMap { height: clamp(300px, 55vh, 520px); border-radius: 12px; background: #173444; }
 #anchorPin {
@@ -440,8 +439,42 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 #anchorPin::after { content: "+"; display: grid; place-items: center; color: white; }
 .anchor-status { padding: 10px 12px; border-radius: 8px; background: #142f40; }
 .anchor-status.is-outside { color: #fff; background: #8a2f22; }
-.anchor-status.is-flashing { animation: anchor-warning 1.4s infinite alternate; }
-@keyframes anchor-warning { to { background: #42232a; } }
-@media (prefers-reduced-motion: reduce) { .anchor-status.is-flashing { animation: none; } }
 .anchor-alert-options { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
 .anchor-alert-options label { display: flex; align-items: center; gap: 5px; }
+
+.anchor-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.anchor-actions .anchor-action {
+    display: grid;
+    grid-template: auto / 1fr;
+    place-items: center;
+    min-height: 60px;
+    padding: 10px;
+    text-align: center;
+    font-weight: 700;
+}
+.anchor-actions .anchor-action.is-setting {
+    color: var(--text);
+    background: #225343;
+    border-color: #6bc0a0;
+}
+#anchorRadiusRow[hidden] { display: none; }
+#anchorHomeCard { position: relative; }
+#anchorHomeCard.is-monitoring { background: #1c4a52; border-color: #64b7a6; }
+#anchorHomeCard #anchorHomeStatus {
+    position: absolute;
+    top: 11px;
+    right: 12px;
+    font-size: .72rem;
+    color: #b7f3d6;
+}
+#anchorOptionsDialog {
+    width: min(420px, calc(100% - 32px));
+    padding: 20px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+#anchorOptionsDialog::backdrop { background: #06141fba; }
+#anchorOptionsDialog h2 { margin-top: 0; }
+#anchorOptionsDialog .anchor-alert-options { display: grid; }

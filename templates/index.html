@@ -38,7 +38,8 @@
                 <button class="menu-tile" type="button" data-view="internet-view">
                     <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
                 </button>
-                <button class="menu-tile" type="button" data-view="anchor-view">
+                <button class="menu-tile" type="button" data-view="anchor-view" id="anchorHomeCard">
+                    <span id="anchorHomeStatus" hidden>active</span>
                     <span class="tile-icon" aria-hidden="true">⚓</span><span>Ankeralarm</span><small>Posisjon og radius</small>
                 </button>
             </nav>
@@ -89,14 +90,11 @@
         <section id="anchor-view" class="app-view" data-title="Ankeralarm">
             <h1>Ankeralarm</h1>
             <section class="card anchor-card">
-                <p class="system-note">Demomodus med simulert båtposisjon. Kartet krever internett.</p>
                 <div class="anchor-actions">
-                    <button id="anchorSet" class="mode-button" type="button" disabled>Sett posisjon</button>
-                    <button id="anchorCancel" class="mode-button" type="button" hidden>Avbryt</button>
-                    <button id="anchorClear" class="mode-button" type="button" hidden>Fjern alarm</button>
-                    <button id="anchorDrift" class="mode-button" type="button" hidden>Simuler avdrift</button>
+                    <button id="anchorSet" class="light-tile anchor-action" type="button" disabled>Sett posisjon</button>
+                    <button id="anchorOptions" class="light-tile anchor-action" type="button" aria-haspopup="dialog">Velg varsling</button>
                 </div>
-                <label class="slider-row" for="anchorRadius">
+                <label id="anchorRadiusRow" class="slider-row" for="anchorRadius" hidden>
                     <span><strong>Radius</strong><output id="anchorRadiusValue" for="anchorRadius">35 m</output></span>
                     <input id="anchorRadius" type="range" min="5" max="100" value="35">
                 </label>
@@ -105,11 +103,20 @@
                     <div id="anchorPin" aria-hidden="true" hidden></div>
                 </div>
                 <p id="anchorStatus" class="anchor-status" role="status">Laster kart …</p>
-                <fieldset class="anchor-alert-options">
-                    <legend>Varsling</legend>
-                    <label><input id="anchorFlash" type="checkbox" checked> Blinkende lys på skjermen</label>
-                    <label><input id="anchorAudio" type="checkbox"> Alarmlyd</label>
-                </fieldset>
+                <button id="anchorClear" class="mode-button" type="button" hidden>Fjern alarm</button>
+                <dialog id="anchorOptionsDialog" aria-labelledby="anchorOptionsTitle">
+                    <form method="dialog">
+                        <h2 id="anchorOptionsTitle">Velg varsling</h2>
+                        <fieldset class="anchor-alert-options">
+                            <legend class="metric-label">Varslingstype</legend>
+                            <label><input id="anchorFlash" type="checkbox"> Blinkende lys i båten</label>
+                            <label><input id="anchorAudio" type="checkbox"> Lyd fra mobil</label>
+                            <label><input id="anchorSpeaker" type="checkbox"> Lyd fra høyttaler</label>
+                        </fieldset>
+                        <p class="system-note">Båtlys og høyttaler venter på tilkobling.</p>
+                        <button class="mode-button" type="submit">Ferdig</button>
+                    </form>
+                </dialog>
             </section>
         </section>
 
