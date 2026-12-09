@@ -13,6 +13,7 @@ class VictronData:
         self.battery_voltage = 0
         self.battery_current = 0
         self.battery_power = 0
+        self.battery_received_at = None
         self.soc = 0
         self.consumed_ah = 0
 
@@ -51,6 +52,8 @@ class VictronData:
         )
 
 
+        self.battery_received_at = time.monotonic()
+
     def update_solar_from_payload(self, payload):
         self.solar_power = payload.get(
             "solar_power",
@@ -79,6 +82,8 @@ class VictronData:
                 "voltage": self.battery_voltage,
                 "current": self.battery_current,
                 "power": self.battery_power,
+                "fresh": self.battery_received_at is not None
+                and time.monotonic() - self.battery_received_at < 60,
                 "soc": self.soc,
                 "consumed_ah": self.consumed_ah
             },
