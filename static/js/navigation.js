@@ -1,10 +1,11 @@
 import { showAnchorAlarm } from "./anchor-alarm.js";
 
 const HOME_VIEW = "home-view";
+const STATUS_VIEW = "status-view";
 
 function showView(viewId, updateHash = true) {
     const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
-    const target = document.getElementById(resolvedView) || document.getElementById(HOME_VIEW);
+    const target = document.getElementById(resolvedView) || document.getElementById(STATUS_VIEW);
 
     document.querySelectorAll(".app-view").forEach(view => {
         view.classList.toggle("active", view === target);
@@ -17,14 +18,20 @@ function showView(viewId, updateHash = true) {
 
     if (target.id === "anchor-view") showAnchorAlarm();
 
-    const isHome = target.id === HOME_VIEW;
+    const isMainPage = target.id === HOME_VIEW || target.id === STATUS_VIEW;
+    const mainPages = document.getElementById("mainPages");
+    mainPages.hidden = !isMainPage;
+    for (const link of mainPages.querySelectorAll("a")) {
+        if (link.hash === `#${target.id}`) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    }
     const backButton = document.getElementById("backButton");
 
-    backButton.hidden = isHome;
-    document.title = isHome ? "Willing Hub" : `${target.dataset.title} · Willing Hub`;
+    backButton.hidden = isMainPage;
+    document.title = `${target.dataset.title} · Willing Hub`;
 
     if (updateHash) {
-        history.pushState({ view: target.id }, "", isHome ? location.pathname : `#${target.id}`);
+        history.pushState({ view: target.id }, "", `#${target.id}`);
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -32,14 +39,47 @@ function showView(viewId, updateHash = true) {
 
 export function initNavigation() {
     initHomeMenu();
+    initMainPages();
 
     document.getElementById("backButton").addEventListener("click", () => showView(HOME_VIEW));
 
     window.addEventListener("popstate", () => {
-        showView(location.hash.slice(1) || HOME_VIEW, false);
+        showView(location.hash.slice(1) || STATUS_VIEW, false);
     });
 
-    showView(location.hash.slice(1) || HOME_VIEW, false);
+    showView(location.hash.slice(1) || STATUS_VIEW, false);
+}
+
+function initMainPages() {
+    for (const link of document.querySelectorAll("#mainPages a")) {
+        link.addEventListener("click", event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (!link.hasAttribute("aria-current")) showView(link.hash.slice(1));
+        });
+    }
+
+    for (const id of [STATUS_VIEW, HOME_VIEW]) {
+        const view = document.getElementById(id);
+        let start;
+        view.addEventListener("touchstart", event => {
+            start = event.touches.length === 1 ? event.touches[0] : null;
+        }, { passive: true });
+        view.addEventListener("touchcancel", () => { start = null; });
+        view.addEventListener("touchend", event => {
+            if (!start || event.touches.length) {
+                start = null;
+                return;
+            }
+            const end = event.changedTouches[0];
+            const dx = end.clientX - start.clientX;
+            const dy = end.clientY - start.clientY;
+            start = null;
+            if (Math.abs(dx) < 65 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+            if (id === STATUS_VIEW && dx < 0) showView(HOME_VIEW);
+            if (id === HOME_VIEW && dx > 0) showView(STATUS_VIEW);
+        }, { passive: true });
+    }
 }
 
 const MENU_ORDER_KEY = "willinghub.menuOrder";
