@@ -569,21 +569,12 @@ body.is-main-page { touch-action: pan-y pinch-zoom; overflow-x: clip; }
 .status-weather { grid-column: 1 / -1; }
 .status-dashboard .system-note { margin-bottom: 0; }
 
-.menu-tile .hvac-zone-summary {
-    display: grid;
-    width: 100%;
-    gap: 4px;
-    font-size: .8rem;
-}
-.menu-tile .hvac-zone-summary span { font-size: inherit; font-weight: 500; }
-.hvac-zone-summary > span { display: flex; flex-wrap: wrap; column-gap: 8px; justify-content: space-between; }
-.hvac-zone-summary [data-climate] { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.app-view.active[data-slide-from] { animation: main-page-slide .3s cubic-bezier(.2, .75, .25, 1) both; }
-.app-view[data-slide-from="right"] { --page-slide-offset: 14%; }
-.app-view[data-slide-from="left"] { --page-slide-offset: -14%; }
-@keyframes main-page-slide {
-    from { transform: translateX(var(--page-slide-offset)); opacity: .35; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .app-view.active[data-slide-from] { animation: none; }
+.hvac-climate { margin-top: 16px; }
+.main-page-viewport { position: relative; overflow-x: clip; }
+.main-page-viewport > .app-view { animation: none; }
+.main-page-viewport.is-sliding > .app-view.is-preview {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    pointer-events: none;
 }
