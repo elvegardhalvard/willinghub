@@ -1,10 +1,10 @@
 const RANGE_NM = 3;
 const OWN_SHIP = { east: 0, north: 0, course: 30, speed: 5 };
 const TARGETS = [
-    { name: "Demofergen", type: "Passasjerfartøy", east: 1.05, north: 1.25, course: 242, speed: 9 },
-    { name: "Demo Seil", type: "Seilbåt", east: -1.3, north: 0.6, course: 95, speed: 4.5 },
-    { name: "Demo Last", type: "Lasteskip", east: 0.6, north: -1.65, course: 165, speed: 11 },
-    { name: "Demo Los", type: "Losbåt", east: -0.8, north: -1.15, course: 55, speed: 7 }
+    { name: "Demofergen", callSign: "DEMO1", type: "Passasjerfartøy", east: 1.05, north: 1.25, course: 242, speed: 9 },
+    { name: "Demo Seil", callSign: "DEMO2", type: "Seilbåt", east: -1.3, north: 0.6, course: 95, speed: 4.5 },
+    { name: "Demo Last", callSign: "DEMO3", type: "Lasteskip", east: 0.6, north: -1.65, course: 165, speed: 11 },
+    { name: "Demo Los", callSign: "DEMO4", type: "Losbåt", east: -0.8, north: -1.15, course: 55, speed: 7 }
 ];
 
 function velocity({ course, speed }) {
@@ -61,6 +61,19 @@ export function initAis() {
     const tracks = document.getElementById("aisTracks");
     const set = (id, value) => { document.getElementById(id).textContent = value; };
 
+    function clearSelection() {
+        for (const button of targets.children) {
+            button.setAttribute("aria-pressed", "false");
+        }
+        tracks.replaceChildren();
+        document.getElementById("aisPrompt").hidden = false;
+        document.getElementById("aisDetails").hidden = true;
+    }
+
+    document.getElementById("ais-view").addEventListener("click", event => {
+        if (!event.target.closest(".ais-target, .ais-details")) clearSelection();
+    });
+
     function select(target, selected) {
         for (const button of targets.children) {
             button.setAttribute("aria-pressed", String(button === selected));
@@ -72,6 +85,7 @@ export function initAis() {
         document.getElementById("aisLegend").hidden = !cpa;
         set("aisName", target.name);
         set("aisType", target.type);
+        set("aisCallSign", target.callSign || "–");
         set("aisRange", `${decimal.format(Math.hypot(target.east, target.north))} nm`);
         set("aisBearing", degrees((Math.atan2(target.east, target.north) * 180 / Math.PI + 360) % 360));
         set("aisCourse", degrees(target.course));

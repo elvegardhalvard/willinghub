@@ -45,7 +45,6 @@ function initAnchorMap(L) {
     const radiusRow = document.getElementById("anchorRadiusRow");
     const homeCard = document.getElementById("anchorHomeCard");
     const homeStatus = document.getElementById("anchorHomeStatus");
-    const clear = document.getElementById("anchorClear");
     const pin = document.getElementById("anchorPin");
     const radius = document.getElementById("anchorRadius");
     const radiusValue = document.getElementById("anchorRadiusValue");
@@ -109,7 +108,6 @@ function initAnchorMap(L) {
         options.textContent = active ? "Avbryt" : "Velg varsling";
         if (active) options.removeAttribute("aria-haspopup");
         else options.setAttribute("aria-haspopup", "dialog");
-        clear.hidden = active || !circle;
         if (active) {
             preview = L.circle(map.getCenter(), {
                 radius: Number(radius.value), color: "#72d2ad", dashArray: "6 6",
@@ -119,21 +117,27 @@ function initAnchorMap(L) {
             preview.remove();
             preview = null;
         }
-        setButton.textContent = active ? "Sett" : "Sett posisjon";
+        setButton.textContent = active ? "Sett" : circle ? "Stans overvåking" : "Sett posisjon";
         setButton.classList.toggle("is-setting", active);
     }
 
     map.on("move", () => preview?.setLatLng(map.getCenter()));
 
     setButton.addEventListener("click", async () => {
+        if (circle) {
+            circle.remove();
+            circle = null;
+            setChoosing(false);
+            updateAlarm();
+            return;
+        }
         if (!choosing) {
             map.setView(boat.getLatLng(), Math.max(map.getZoom(), 17), { animate: false });
             setChoosing(true);
         } else {
             const center = map.getCenter();
             confirmedRadius = Number(radius.value);
-            if (circle) circle.setLatLng(center).setRadius(confirmedRadius);
-            else circle = L.circle(center, { radius: confirmedRadius, fillOpacity: 0.15 }).addTo(map);
+            circle = L.circle(center, { radius: confirmedRadius, fillOpacity: 0.15 }).addTo(map);
             outside = false;
             setChoosing(false);
             await unlockAudio();
@@ -145,17 +149,10 @@ function initAnchorMap(L) {
             dialog.showModal();
             return;
         }
-        radius.value = circle?.getRadius() ?? confirmedRadius;
+        radius.value = confirmedRadius;
         radiusValue.value = `${radius.value} m`;
         setChoosing(false);
         updateAlarm();
-    });
-    clear.addEventListener("click", () => {
-        circle.remove();
-        circle = null;
-        setChoosing(false);
-        updateAlarm();
-        setButton.focus();
     });
     radius.addEventListener("input", () => {
         radiusValue.value = `${radius.value} m`;
