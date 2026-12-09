@@ -43,7 +43,8 @@ function createChart(
     label,
     labels,
     dataArray,
-    unit
+    unit,
+    type = "line"
 ) {
 
     const canvas =
@@ -61,7 +62,7 @@ function createChart(
         canvas,
         {
 
-            type: "line",
+            type,
 
 
             data: {
@@ -84,7 +85,8 @@ function createChart(
                             0,
 
                         borderWidth:
-                            2
+                            2,
+                        backgroundColor: type === "bar" ? "#38c6d9" : undefined
 
                     }
                 ]
@@ -144,6 +146,7 @@ function createChart(
 
                         },
 
+                        beginAtZero: type === "bar",
                         grace:
                             "10%"
 
@@ -217,7 +220,8 @@ export const solarChart =
         "Solproduksjon",
         solarHistory.labels,
         solarHistory.solar,
-        "W"
+        "kWh",
+        "bar"
     );
 
 
@@ -245,7 +249,7 @@ export function updateBatteryCharts(
         batteryHistory.labels.push(
             formatTimeLabel(
                 point.timestamp,
-                range
+                range === "week" ? "day" : "hour"
             )
         );
 
@@ -289,37 +293,16 @@ export function updateBatteryCharts(
 // ============================================================
 
 
-export function updateSolarChart(
-    data,
-    range
-) {
-
+export function updateSolarChart(data) {
     solarHistory.labels.length = 0;
-
     solarHistory.solar.length = 0;
 
-
     for (const point of data) {
-
-        solarHistory.labels.push(
-            formatTimeLabel(
-                point.timestamp,
-                range
-            )
-        );
-
-
-        solarHistory.solar.push(
-            point.solar
-        );
-
+        solarHistory.labels.push(point.label);
+        solarHistory.solar.push(point.energy_kwh);
     }
 
-
-    if (solarChart) {
-        solarChart.update();
-    }
-
+    solarChart?.update();
 }
 
 
