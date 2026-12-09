@@ -3,8 +3,8 @@
 
 export const selectedRanges = {
 
-    battery: "minute",
+    battery: "hour",
 
-    solar: "minute"
+    solar: "day"
 
 };
