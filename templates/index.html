@@ -15,6 +15,7 @@
             <a href="#status-view" aria-current="page">Status</a>
             <a href="#home-view">Hjem</a>
         </nav>
+        <div id="mainPageViewport" class="main-page-viewport">
         <section id="status-view" class="app-view active" data-title="Status">
             <h1>Båtstatus</h1>
             <div class="dashboard status-dashboard">
@@ -70,11 +71,7 @@
                     <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2 4 14h7l-1 8 10-12h-7l.5-8Z" fill="currentColor"/></svg><span>Energi</span><small>Batteri og solcelle</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="hvac-view">
-                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7M2 10l3-3 3 3m0 0 3-3 3 3m0 0 3-3 3 3"/></svg><span>HVAC</span>
-                    <small class="hvac-zone-summary">
-                        <span>Forpigg <span data-climate="forepeak">– °C · – %</span></span>
-                        <span>Salong <span data-climate="saloon">– °C · – %</span></span>
-                    </small>
+                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7M2 10l3-3 3 3m0 0 3-3 3 3m0 0 3-3 3 3"/></svg><span>HVAC</span><small>Varme og ventilasjon</small>
                 </button>
                 <button class="menu-tile lights-menu-tile" type="button" data-view="lights-view">
                     <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-5c0-2-3-3-3-7a6 6 0 1 1 12 0c0 4-3 5-3 7"/></svg>
@@ -98,6 +95,8 @@
                 <p id="menuOrderStatus" class="system-note" role="status"></p>
             </div>
         </section>
+
+        </div>
 
         <section id="navigation-view" class="app-view" data-title="Navigasjon">
             <div class="section-heading"><p class="eyebrow">STYRING</p><h2>Navigasjon</h2></div>
@@ -287,6 +286,24 @@
                 <div class="control-row"><span><strong>Viftemodus</strong><small>Automatisk regulering</small></span><div class="segmented-control" id="fanControl"><button class="active" type="button" data-fan="auto">Auto</button><button type="button" data-fan="low">Lav</button><button type="button" data-fan="high">Høy</button></div></div>
                 <div class="system-note"><span class="status-dot muted"></span><span id="heaterStatus">Varmeren er ikke koblet til ennå</span></div>
             </section>
+            <div class="dashboard hvac-climate">
+                <section class="card">
+                    <div class="card-header"><h2>Forpigg</h2></div>
+                    <dl class="status-readings" data-climate="forepeak">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Salong</h2></div>
+                    <dl class="status-readings" data-climate="saloon">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
+                </section>
+            </div>
         </section>
 
         <section id="lights-view" class="app-view" data-title="Lys">
