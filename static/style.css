@@ -556,7 +556,7 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .main-pages[hidden] { display: none; }
 .main-pages a { padding: 9px; border-radius: 10px; text-align: center; color: var(--text-muted); text-decoration: none; }
 .main-pages a[aria-current="page"] { background: #174059; color: var(--text); font-weight: 700; }
-#status-view, #home-view { touch-action: pan-y pinch-zoom; }
+body.is-main-page { touch-action: pan-y pinch-zoom; overflow-x: clip; }
 #status-view h1 { margin: 8px 0 18px; }
 .status-dashboard h2 { margin: 0; }
 .status-battery, .status-readings { display: flex; flex-wrap: wrap; gap: 12px 22px; }
@@ -568,3 +568,22 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .status-readings dd { margin: 4px 0 0; font-size: 1.2rem; font-weight: 700; }
 .status-weather { grid-column: 1 / -1; }
 .status-dashboard .system-note { margin-bottom: 0; }
+
+.menu-tile .hvac-zone-summary {
+    display: grid;
+    width: 100%;
+    gap: 4px;
+    font-size: .8rem;
+}
+.menu-tile .hvac-zone-summary span { font-size: inherit; font-weight: 500; }
+.hvac-zone-summary > span { display: flex; flex-wrap: wrap; column-gap: 8px; justify-content: space-between; }
+.hvac-zone-summary [data-climate] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app-view.active[data-slide-from] { animation: main-page-slide .3s cubic-bezier(.2, .75, .25, 1) both; }
+.app-view[data-slide-from="right"] { --page-slide-offset: 14%; }
+.app-view[data-slide-from="left"] { --page-slide-offset: -14%; }
+@keyframes main-page-slide {
+    from { transform: translateX(var(--page-slide-offset)); opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-view.active[data-slide-from] { animation: none; }
+}
