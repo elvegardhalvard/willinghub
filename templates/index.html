@@ -11,7 +11,49 @@
 <body>
     <main class="app-shell">
         <button id="backButton" class="back-button" type="button" aria-label="Tilbake til hjem" hidden>‹</button>
-        <section id="home-view" class="app-view active" data-title="Hjem">
+        <nav id="mainPages" class="main-pages" aria-label="Hovedsider">
+            <a href="#status-view" aria-current="page">Status</a>
+            <a href="#home-view">Hjem</a>
+        </nav>
+        <section id="status-view" class="app-view active" data-title="Status">
+            <h1>Båtstatus</h1>
+            <div class="dashboard status-dashboard">
+                <section class="card">
+                    <div class="card-header"><h2>Batteri</h2></div>
+                    <div class="status-battery">
+                        <strong id="statusBatterySoc">– %</strong>
+                        <strong id="statusBatteryPower">– W</strong>
+                    </div>
+                    <p id="statusBatteryNote" class="system-note">Venter på SmartShunt</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Posisjon</h2></div>
+                    <p class="system-note">Venter på GPS fra Garmin</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Forpigg</h2></div>
+                    <dl class="status-readings">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Salong</h2></div>
+                    <dl class="status-readings">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
+                </section>
+                <section class="card status-weather">
+                    <div class="card-header"><h2>Værmelding</h2></div>
+                    <p class="system-note">Værmelding for båtens posisjon krever GPS og internett.</p>
+                </section>
+            </div>
+        </section>
+
+        <section id="home-view" class="app-view" data-title="Hjem">
             <div class="home-intro">
                 <p class="eyebrow">WILLING HUB</p>
                 <h2>Hiv o Hoi.</h2>
