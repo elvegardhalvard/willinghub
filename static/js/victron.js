@@ -128,11 +128,11 @@ export async function updateLiveData() {
 // ============================================================
 
 
-async function fetchHistory(range) {
+async function fetchHistory(url) {
 
     const response =
         await fetch(
-            `/api/history?range=${range}`
+            url
         );
 
 
@@ -163,9 +163,11 @@ export async function updateBatteryHistory(
 
         const data =
             await fetchHistory(
-                range
+                `/api/history?range=${{ hour: "minute", day: "hour", week: "day" }[range]}`
             );
 
+
+        if (range !== selectedRanges.battery) return;
 
         updateBatteryCharts(
             data,
@@ -199,14 +201,11 @@ export async function updateSolarHistory(
 
         const data =
             await fetchHistory(
-                range
+                `/api/history?range=solar-${range}`
             );
 
 
-        updateSolarChart(
-            data,
-            range
-        );
+        if (range === selectedRanges.solar) updateSolarChart(data);
 
     }
 
