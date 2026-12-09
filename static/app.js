@@ -1,3 +1,4 @@
+import { initAis } from "./js/ais.js";
 import { startVictronUpdates } from "./js/victron.js";
 import { initModals } from "./js/modals.js";
 import { initAutopilot } from "./js/autopilot.js";
@@ -21,3 +22,5 @@ chargerPlugPower.addEventListener("click", () => {
     chargerPlugPower.classList.toggle("active", enabled);
     chargerPlugPower.textContent = enabled ? "PÅ" : "AV";
 });
+
+initAis();

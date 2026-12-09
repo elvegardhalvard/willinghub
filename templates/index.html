@@ -42,6 +42,9 @@
                     <span id="anchorHomeStatus" hidden>active</span>
                     <span class="tile-icon" aria-hidden="true">⚓</span><span>Ankeralarm</span><small>Posisjon og radius</small>
                 </button>
+                <button class="menu-tile" type="button" data-view="ais-view">
+                    <span class="tile-icon" aria-hidden="true">◎</span><span>AIS</span><small>Fartøy rundt båten</small>
+                </button>
             </nav>
             <div class="menu-order-controls">
                 <button id="menuOrderButton" class="menu-order-button" type="button" aria-controls="homeMenu" aria-pressed="false">Endre rekkefølge</button>
@@ -85,6 +88,38 @@
                     data-src="https://www.openstreetmap.org/export/embed.html?bbox=10.17%2C59.32%2C10.95%2C60.02&amp;layer=mapnik"></iframe>
                 <p class="system-note">Kartet krever internett. Båtmarkøren venter på GPS-data fra Garmin.</p>
             </section>
+        </section>
+
+        <section id="ais-view" class="app-view" data-title="AIS">
+            <div class="section-heading"><h2>AIS</h2><p class="system-note">Demodata · Nord opp · Rekkevidde 3 nm</p></div>
+            <div class="ais-layout">
+                <div class="ais-radar" role="group" aria-label="AIS-radar med simulerte fartøy">
+                    <span class="ais-compass ais-north" aria-hidden="true">N</span>
+                    <span class="ais-compass ais-east" aria-hidden="true">Ø</span>
+                    <span class="ais-compass ais-south" aria-hidden="true">S</span>
+                    <span class="ais-compass ais-west" aria-hidden="true">V</span>
+                    <div id="aisTracks" class="ais-tracks" aria-hidden="true"></div>
+                    <span class="ais-own" title="Egen båt, kurs 030°" aria-label="Egen båt, kurs 030 grader"></span>
+                    <div id="aisTargets"></div>
+                </div>
+                <section class="card ais-details" aria-label="Valgt fartøy" aria-live="polite">
+                    <p id="aisPrompt">Trykk på en hvit prikk for å se fartøydata.</p>
+                    <div id="aisDetails" hidden>
+                        <div class="card-header">
+                            <div><span id="aisType" class="card-kicker"></span><h2 id="aisName"></h2></div>
+                        </div>
+                        <dl class="ais-metrics">
+                            <div><dt>Avstand</dt><dd id="aisRange"></dd></div>
+                            <div><dt>Peiling</dt><dd id="aisBearing"></dd></div>
+                            <div><dt>Kurs over grunn</dt><dd id="aisCourse"></dd></div>
+                            <div><dt>Fart over grunn</dt><dd id="aisSpeed"></dd></div>
+                            <div><dt>Nærmeste passering (CPA)</dt><dd id="aisCpa"></dd></div>
+                            <div><dt>Tid til passering (TCPA)</dt><dd id="aisTcpa"></dd></div>
+                        </dl>
+                        <p id="aisLegend" class="system-note">Heltrukne linjer viser bevegelsen fram til passering. Den stiplede linjen viser avstanden mellom båtene da.</p>
+                    </div>
+                </section>
+            </div>
         </section>
 
         <section id="anchor-view" class="app-view" data-title="Ankeralarm">
