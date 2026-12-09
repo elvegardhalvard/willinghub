@@ -534,3 +534,10 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .ais-metrics dt { color: var(--text-muted); font-size: .76rem; }
 .ais-metrics dd { margin: 4px 0 0; font-weight: 750; }
 @media (max-width: 760px) { .ais-layout { grid-template-columns: minmax(0, 1fr); } }
+
+.menu-tile > svg.tile-icon { flex: none; }
+.menu-tile.lights-menu-tile { grid-template-rows: 1fr auto auto; }
+.lights-menu-tile > .tile-icon { grid-area: 1 / 1; align-self: start; }
+.lights-menu-tile .lights-menu-label { grid-area: 2 / 1; }
+.lights-menu-tile .lights-menu-caption { grid-area: 3 / 1; }
+.lights-menu-tile .light-power-total { grid-area: 2 / 2 / 4 / 3; }
