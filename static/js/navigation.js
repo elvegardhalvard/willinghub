@@ -8,14 +8,7 @@ function showView(viewId, updateHash = true) {
     const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
     const target = document.getElementById(resolvedView) || document.getElementById(STATUS_VIEW);
 
-    const previous = document.querySelector(".app-view.active");
-    const from = MAIN_VIEWS.indexOf(previous?.id);
     const to = MAIN_VIEWS.indexOf(target.id);
-    if (from >= 0 && to >= 0 && from !== to) {
-        target.dataset.slideFrom = to > from ? "right" : "left";
-    } else {
-        delete target.dataset.slideFrom;
-    }
 
     document.querySelectorAll(".app-view").forEach(view => {
         view.classList.toggle("active", view === target);
@@ -62,33 +55,117 @@ export function initNavigation() {
 }
 
 function initMainPages() {
+    const viewport = document.getElementById("mainPageViewport");
+    const activeView = () => viewport.querySelector(".app-view.active");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let gesture;
+    let slide;
+
+    function renderSlide(offset) {
+        slide.offset = offset;
+        slide.from.style.transform = `translateX(${offset}px)`;
+        slide.to.style.transform = `translateX(${slide.entry + offset}px)`;
+    }
+
+    function beginSlide(from, to) {
+        const width = viewport.clientWidth;
+        const entry = to.id === HOME_VIEW ? width : -width;
+        slide = { from, to, entry, offset: 0 };
+        viewport.classList.add("is-sliding");
+        to.inert = true;
+        to.classList.add("is-preview");
+        renderSlide(0);
+    }
+
+    function settle(commit) {
+        const moving = slide;
+        if (!moving || moving.settling) return;
+        moving.settling = true;
+        const end = commit ? -moving.entry : 0;
+        const finish = () => {
+            const stillCurrent = activeView() === moving.from;
+            renderSlide(end);
+            moving.from.style.transform = "";
+            moving.to.style.transform = "";
+            moving.to.classList.remove("is-preview");
+            moving.to.inert = false;
+            viewport.classList.remove("is-sliding");
+            slide = null;
+            if (commit && stillCurrent) showView(moving.to.id);
+        };
+        if (reducedMotion.matches || !moving.from.animate || moving.offset === end) {
+            finish();
+            return;
+        }
+        const options = { duration: 260, easing: "cubic-bezier(.22,.72,.2,1)", fill: "forwards" };
+        const animations = [[moving.from, 0], [moving.to, moving.entry]].map(([page, base]) =>
+            page.animate([
+                { transform: `translateX(${base + moving.offset}px)` },
+                { transform: `translateX(${base + end}px)` }
+            ], options)
+        );
+        Promise.all(animations.map(animation => animation.finished)).then(() => {
+            animations.forEach(animation => animation.cancel());
+            finish();
+        });
+    }
+
     for (const link of document.querySelectorAll("#mainPages a")) {
         link.addEventListener("click", event => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            if (!link.hasAttribute("aria-current")) showView(link.hash.slice(1));
+            const from = activeView();
+            const to = document.getElementById(link.hash.slice(1));
+            if (!from || !to || from === to || slide) return;
+            beginSlide(from, to);
+            settle(true);
         });
     }
 
-    let start;
     document.addEventListener("touchstart", event => {
-        const view = document.querySelector(".app-view.active")?.id;
+        if (event.touches.length !== 1) {
+            gesture = null;
+            settle(false);
+            return;
+        }
+        const from = activeView();
+        if (!from || slide || document.querySelector(".modal.active, dialog[open]")) return;
         const touch = event.touches[0];
-        start = MAIN_VIEWS.includes(view) && event.touches.length === 1 && !document.querySelector(".modal.active, dialog[open]")
-            ? { x: touch.clientX, y: touch.clientY, view }
-            : null;
+        gesture = { from, x: touch.clientX, y: touch.clientY, time: event.timeStamp };
     }, { passive: true });
-    document.addEventListener("touchcancel", () => { start = null; });
+
+    document.addEventListener("touchmove", event => {
+        if (!gesture || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = touch.clientX - gesture.x;
+        const dy = touch.clientY - gesture.y;
+        if (!slide) {
+            if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+                gesture = null;
+                return;
+            }
+            const toId = gesture.from.id === STATUS_VIEW ? HOME_VIEW : STATUS_VIEW;
+            const correctDirection = toId === HOME_VIEW ? dx < 0 : dx > 0;
+            if (Math.abs(dx) < 10 || Math.abs(dx) < 1.35 * Math.abs(dy) || !correctDirection) return;
+            beginSlide(gesture.from, document.getElementById(toId));
+        }
+        if (event.cancelable) event.preventDefault();
+        const distance = Math.max(0, Math.min(Math.abs(slide.entry), -Math.sign(slide.entry) * dx));
+        renderSlide(reducedMotion.matches ? 0 : -Math.sign(slide.entry) * distance);
+    }, { passive: false });
+
+    document.addEventListener("touchcancel", () => {
+        gesture = null;
+        settle(false);
+    });
     document.addEventListener("touchend", event => {
-        const gesture = start;
-        start = null;
-        if (!gesture || event.touches.length || document.querySelector(".app-view.active")?.id !== gesture.view) return;
-        const end = event.changedTouches[0];
-        const dx = end.clientX - gesture.x;
-        const dy = end.clientY - gesture.y;
-        if (Math.abs(dx) < 65 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-        if (gesture.view === STATUS_VIEW && dx < 0) showView(HOME_VIEW);
-        if (gesture.view === HOME_VIEW && dx > 0) showView(STATUS_VIEW);
+        const start = gesture;
+        gesture = null;
+        if (!start || !slide) return;
+        const dx = event.changedTouches[0].clientX - start.x;
+        const distance = -Math.sign(slide.entry) * dx;
+        const fastSwipe = distance > 45 && event.timeStamp - start.time < 300;
+        settle(distance > Math.abs(slide.entry) * 0.23 || fastSwipe);
     }, { passive: true });
 }
 
