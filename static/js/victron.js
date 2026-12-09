@@ -22,6 +22,20 @@ import {
 // ============================================================
 
 
+const statusNumber = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
+
+function updateStatusBattery(battery) {
+    const ready = battery?.fresh && battery.voltage > 0;
+    const power = document.getElementById("statusBatteryPower");
+    const watts = ready && Number.isFinite(battery.power) ? Math.round(battery.power) : null;
+    const flow = watts > 0 ? "in" : watts < 0 ? "out" : "idle";
+    power.dataset.flow = flow;
+    power.textContent = watts === null ? "– W" : `${watts > 0 ? "+" : ""}${statusNumber.format(watts)} W`;
+    setText(["statusBatterySoc"], ready && Number.isFinite(battery.soc) ? `${statusNumber.format(battery.soc)} %` : "– %");
+    setText(["statusBatteryNote"], watts === null ? "Venter på SmartShunt"
+        : flow === "in" ? "Lades" : flow === "out" ? "Tappes" : "Ingen netto effekt");
+}
+
 export async function updateLiveData() {
 
     try {
@@ -44,6 +58,8 @@ export async function updateLiveData() {
         const data =
             await response.json();
 
+
+        updateStatusBattery(data.battery);
 
         setText(
             ["soc"],
@@ -111,7 +127,7 @@ export async function updateLiveData() {
     }
 
     catch (error) {
-
+        updateStatusBattery();
 
         console.error(
             "Klarte ikke hente Victron-data:",
