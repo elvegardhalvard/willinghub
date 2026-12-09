@@ -541,3 +541,30 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 .lights-menu-tile .lights-menu-label { grid-area: 2 / 1; }
 .lights-menu-tile .lights-menu-caption { grid-area: 3 / 1; }
 .lights-menu-tile .light-power-total { grid-area: 2 / 2 / 4 / 3; }
+
+.main-pages {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    max-width: 320px;
+    margin: 0 auto 16px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: #091f30;
+}
+.main-pages[hidden] { display: none; }
+.main-pages a { padding: 9px; border-radius: 10px; text-align: center; color: var(--text-muted); text-decoration: none; }
+.main-pages a[aria-current="page"] { background: #174059; color: var(--text); font-weight: 700; }
+#status-view, #home-view { touch-action: pan-y pinch-zoom; }
+#status-view h1 { margin: 8px 0 18px; }
+.status-dashboard h2 { margin: 0; }
+.status-battery, .status-readings { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.status-battery strong { font-size: clamp(1.4rem, 5vw, 2.1rem); font-variant-numeric: tabular-nums; }
+#statusBatteryPower[data-flow="in"] { color: #80e2b5; }
+#statusBatteryPower[data-flow="out"] { color: #ffc49b; }
+.status-readings { margin: 0; }
+.status-readings dt { color: var(--text-muted); font-size: .8rem; }
+.status-readings dd { margin: 4px 0 0; font-size: 1.2rem; font-weight: 700; }
+.status-weather { grid-column: 1 / -1; }
+.status-dashboard .system-note { margin-bottom: 0; }
