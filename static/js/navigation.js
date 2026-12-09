@@ -1,3 +1,5 @@
+import { showAnchorAlarm } from "./anchor-alarm.js";
+
 const HOME_VIEW = "home-view";
 
 function showView(viewId, updateHash = true) {
@@ -12,6 +14,8 @@ function showView(viewId, updateHash = true) {
         const map = document.getElementById("gpsMap");
         if (!map.hasAttribute("src")) map.src = map.dataset.src;
     }
+
+    if (target.id === "anchor-view") showAnchorAlarm();
 
     const isHome = target.id === HOME_VIEW;
     const backButton = document.getElementById("backButton");

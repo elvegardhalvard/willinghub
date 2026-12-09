@@ -33,10 +33,13 @@
                 <button class="menu-tile lights-menu-tile" type="button" data-view="lights-view">
                     <span class="lights-menu-label">Lys</span>
                     <small class="lights-menu-caption">Totalt</small>
-                    <strong class="light-power-total" id="lightPowerTotal">– W</strong>
+                    <strong class="light-power-total" id="lightPowerTotal">0 W</strong>
                 </button>
                 <button class="menu-tile" type="button" data-view="internet-view">
                     <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="anchor-view">
+                    <span class="tile-icon" aria-hidden="true">⚓</span><span>Ankeralarm</span><small>Posisjon og radius</small>
                 </button>
             </nav>
             <div class="menu-order-controls">
@@ -80,6 +83,33 @@
                 <iframe id="gpsMap" class="gps-map" title="Kart over Oslofjorden"
                     data-src="https://www.openstreetmap.org/export/embed.html?bbox=10.17%2C59.32%2C10.95%2C60.02&amp;layer=mapnik"></iframe>
                 <p class="system-note">Kartet krever internett. Båtmarkøren venter på GPS-data fra Garmin.</p>
+            </section>
+        </section>
+
+        <section id="anchor-view" class="app-view" data-title="Ankeralarm">
+            <h1>Ankeralarm</h1>
+            <section class="card anchor-card">
+                <p class="system-note">Demomodus med simulert båtposisjon. Kartet krever internett.</p>
+                <div class="anchor-actions">
+                    <button id="anchorSet" class="mode-button" type="button" disabled>Sett posisjon</button>
+                    <button id="anchorCancel" class="mode-button" type="button" hidden>Avbryt</button>
+                    <button id="anchorClear" class="mode-button" type="button" hidden>Fjern alarm</button>
+                    <button id="anchorDrift" class="mode-button" type="button" hidden>Simuler avdrift</button>
+                </div>
+                <label class="slider-row" for="anchorRadius">
+                    <span><strong>Radius</strong><output id="anchorRadiusValue" for="anchorRadius">35 m</output></span>
+                    <input id="anchorRadius" type="range" min="5" max="100" value="35">
+                </label>
+                <div class="anchor-map-frame">
+                    <div id="anchorMap" aria-label="Kart for ankeralarm"></div>
+                    <div id="anchorPin" aria-hidden="true" hidden></div>
+                </div>
+                <p id="anchorStatus" class="anchor-status" role="status">Laster kart …</p>
+                <fieldset class="anchor-alert-options">
+                    <legend>Varsling</legend>
+                    <label><input id="anchorFlash" type="checkbox" checked> Blinkende lys på skjermen</label>
+                    <label><input id="anchorAudio" type="checkbox"> Alarmlyd</label>
+                </fieldset>
             </section>
         </section>
 
@@ -195,7 +225,7 @@
                     <div class="light-dimmer">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Forpigg</span>
-                            <span id="forepeak-power" class="light-power">– W</span>
+                            <span id="forepeak-power" class="light-power">0 W</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Forpigg">
@@ -205,7 +235,7 @@
                     <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Salong babord</span>
-                            <span id="port-power" class="light-power">– W</span>
+                            <span id="port-power" class="light-power">0 W</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong babord">
@@ -231,7 +261,7 @@
                     <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Salong styrbord</span>
-                            <span id="starboard-power" class="light-power">– W</span>
+                            <span id="starboard-power" class="light-power">0 W</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong styrbord">
@@ -257,7 +287,7 @@
                     <div class="light-dimmer has-palette">
                         <button type="button" class="light-tile" aria-pressed="false">
                             <span class="light-tile-name">Undervannslys</span>
-                            <span id="underwater-power" class="light-power">– W</span>
+                            <span id="underwater-power" class="light-power">0 W</span>
                             <span class="light-tile-status" aria-hidden="true">Av</span>
                         </button>
                         <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Undervannslys">

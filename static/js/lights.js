@@ -1,8 +1,11 @@
 export function initLights() {
-    document.querySelectorAll("[data-light-zone]").forEach(zone => {
+    const zones = document.querySelectorAll("[data-light-zone]");
+    const totalPower = document.getElementById("lightPowerTotal");
+    zones.forEach(zone => {
         const tile = zone.querySelector(".light-tile");
         const slider = zone.querySelector(".light-slider");
         const status = zone.querySelector(".light-tile-status");
+        const power = zone.querySelector(".light-power");
         const glow = document.getElementById(zone.dataset.lightZone + "-glow");
         const modelButton = document.querySelector(`[data-boat-light="${zone.dataset.lightZone}"]`);
         const paletteButton = zone.querySelector(".light-palette-button");
@@ -26,6 +29,9 @@ export function initLights() {
             glow.style.setProperty("--light-color", tone);
             glow.style.setProperty("--glow", level / 100);
             status.textContent = level ? `${level}%` : "Av";
+            power.textContent = level ? "– W" : "0 W";
+            const anyLightOn = Array.from(zones).some(item => Number(item.querySelector(".light-slider").value) > 0);
+            totalPower.textContent = anyLightOn ? "– W" : "0 W";
         }
 
         function setLevel(level) {

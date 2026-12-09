@@ -416,3 +416,32 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
     .charger-history .metric { padding: 9px; }
     .charger-history .metric strong { font-size: 1.15rem; }
 }
+
+.anchor-actions, .anchor-alert-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.anchor-actions button { min-height: 44px; }
+.anchor-actions button[hidden] { display: none; }
+.anchor-actions button.is-setting { background: #ffce78; color: #172431; }
+.anchor-map-frame { position: relative; isolation: isolate; margin-top: 14px; }
+#anchorMap { height: clamp(300px, 55vh, 520px); border-radius: 12px; background: #173444; }
+#anchorPin {
+    position: absolute;
+    z-index: 1000;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #d64a26;
+    box-shadow: 0 0 0 2px #253342;
+    pointer-events: none;
+}
+#anchorPin::after { content: "+"; display: grid; place-items: center; color: white; }
+.anchor-status { padding: 10px 12px; border-radius: 8px; background: #142f40; }
+.anchor-status.is-outside { color: #fff; background: #8a2f22; }
+.anchor-status.is-flashing { animation: anchor-warning 1.4s infinite alternate; }
+@keyframes anchor-warning { to { background: #42232a; } }
+@media (prefers-reduced-motion: reduce) { .anchor-status.is-flashing { animation: none; } }
+.anchor-alert-options { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.anchor-alert-options label { display: flex; align-items: center; gap: 5px; }
