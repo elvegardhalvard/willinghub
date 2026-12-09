@@ -2,10 +2,20 @@ import { showAnchorAlarm } from "./anchor-alarm.js";
 
 const HOME_VIEW = "home-view";
 const STATUS_VIEW = "status-view";
+const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW];
 
 function showView(viewId, updateHash = true) {
     const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
     const target = document.getElementById(resolvedView) || document.getElementById(STATUS_VIEW);
+
+    const previous = document.querySelector(".app-view.active");
+    const from = MAIN_VIEWS.indexOf(previous?.id);
+    const to = MAIN_VIEWS.indexOf(target.id);
+    if (from >= 0 && to >= 0 && from !== to) {
+        target.dataset.slideFrom = to > from ? "right" : "left";
+    } else {
+        delete target.dataset.slideFrom;
+    }
 
     document.querySelectorAll(".app-view").forEach(view => {
         view.classList.toggle("active", view === target);
@@ -18,7 +28,8 @@ function showView(viewId, updateHash = true) {
 
     if (target.id === "anchor-view") showAnchorAlarm();
 
-    const isMainPage = target.id === HOME_VIEW || target.id === STATUS_VIEW;
+    const isMainPage = to >= 0;
+    document.body.classList.toggle("is-main-page", isMainPage);
     const mainPages = document.getElementById("mainPages");
     mainPages.hidden = !isMainPage;
     for (const link of mainPages.querySelectorAll("a")) {
@@ -34,7 +45,7 @@ function showView(viewId, updateHash = true) {
         history.pushState({ view: target.id }, "", `#${target.id}`);
     }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: isMainPage ? "instant" : "smooth" });
 }
 
 export function initNavigation() {
@@ -59,27 +70,26 @@ function initMainPages() {
         });
     }
 
-    for (const id of [STATUS_VIEW, HOME_VIEW]) {
-        const view = document.getElementById(id);
-        let start;
-        view.addEventListener("touchstart", event => {
-            start = event.touches.length === 1 ? event.touches[0] : null;
-        }, { passive: true });
-        view.addEventListener("touchcancel", () => { start = null; });
-        view.addEventListener("touchend", event => {
-            if (!start || event.touches.length) {
-                start = null;
-                return;
-            }
-            const end = event.changedTouches[0];
-            const dx = end.clientX - start.clientX;
-            const dy = end.clientY - start.clientY;
-            start = null;
-            if (Math.abs(dx) < 65 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-            if (id === STATUS_VIEW && dx < 0) showView(HOME_VIEW);
-            if (id === HOME_VIEW && dx > 0) showView(STATUS_VIEW);
-        }, { passive: true });
-    }
+    let start;
+    document.addEventListener("touchstart", event => {
+        const view = document.querySelector(".app-view.active")?.id;
+        const touch = event.touches[0];
+        start = MAIN_VIEWS.includes(view) && event.touches.length === 1 && !document.querySelector(".modal.active, dialog[open]")
+            ? { x: touch.clientX, y: touch.clientY, view }
+            : null;
+    }, { passive: true });
+    document.addEventListener("touchcancel", () => { start = null; });
+    document.addEventListener("touchend", event => {
+        const gesture = start;
+        start = null;
+        if (!gesture || event.touches.length || document.querySelector(".app-view.active")?.id !== gesture.view) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - gesture.x;
+        const dy = end.clientY - gesture.y;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        if (gesture.view === STATUS_VIEW && dx < 0) showView(HOME_VIEW);
+        if (gesture.view === HOME_VIEW && dx > 0) showView(STATUS_VIEW);
+    }, { passive: true });
 }
 
 const MENU_ORDER_KEY = "willinghub.menuOrder";
