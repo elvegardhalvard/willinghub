@@ -82,6 +82,8 @@ class VictronData:
                 "voltage": self.battery_voltage,
                 "current": self.battery_current,
                 "power": self.battery_power,
+                "age_seconds": None if self.battery_received_at is None
+                else int(time.monotonic() - self.battery_received_at),
                 "fresh": self.battery_received_at is not None
                 and time.monotonic() - self.battery_received_at < 60,
                 "soc": self.soc,
