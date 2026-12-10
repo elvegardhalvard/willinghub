@@ -24,8 +24,21 @@ import {
 
 const statusNumber = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
 
+function updateBatteryAlert(soc) {
+    const hasReading = Number.isFinite(soc) && soc >= 0 && soc <= 100;
+    const critical = hasReading && soc < 15;
+    const warning = hasReading && soc >= 15 && soc < 30;
+    document.getElementById("statusBatteryCritical").hidden = !critical;
+    document.getElementById("statusBatteryWarning").hidden = !warning;
+    const empty = document.getElementById("statusAlertEmpty");
+    empty.hidden = critical || warning;
+    const message = hasReading ? "Ingen aktive batterivarsler." : "Venter på batteridata.";
+    if (empty.textContent !== message) empty.textContent = message;
+}
+
 function updateStatusBattery(battery) {
     const ready = battery?.fresh && battery.voltage > 0;
+    updateBatteryAlert(ready ? battery.soc : null);
     const power = document.getElementById("statusBatteryPower");
     const watts = ready && Number.isFinite(battery.power) ? Math.round(battery.power) : null;
     const flow = watts > 0 ? "in" : watts < 0 ? "out" : "idle";
