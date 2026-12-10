@@ -39,6 +39,10 @@ function updateBatteryAlert(soc) {
 function updateStatusBattery(battery) {
     const ready = battery?.fresh && battery.voltage > 0;
     updateBatteryAlert(ready ? battery.soc : null);
+    const age = battery?.age_seconds;
+    setText(["configBle"], Number.isFinite(age)
+        ? age < 60 ? `${age} sek siden` : `${Math.floor(age / 60)} min siden`
+        : "Ingen måling");
     const power = document.getElementById("statusBatteryPower");
     const watts = ready && Number.isFinite(battery.power) ? Math.round(battery.power) : null;
     const flow = watts > 0 ? "in" : watts < 0 ? "out" : "idle";
