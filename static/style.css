@@ -596,3 +596,13 @@ body.is-main-page { touch-action: pan-y pinch-zoom; overflow-x: clip; }
 .status-alert[data-level="critical"] { --alert-color: #ff9d9d; --alert-bg: #432b38; }
 .status-alert[data-level="warning"] { --alert-color: #ffdc87; --alert-bg: #3b342b; }
 .status-alert[data-level="info"] { --alert-color: #9be5ba; --alert-bg: #193936; }
+
+.main-pages { grid-template-columns: repeat(3, 1fr); }
+body.is-main-page { overscroll-behavior-y: contain; }
+.pull-refresh-hint { text-align: center; color: var(--accent-light); font-size: .85rem; margin: 0 0 8px; }
+.config-card + .config-card { margin-top: 14px; }
+.config-card h2 { margin-top: 0; }
+.config-card dl, #configActions { margin-top: 14px; }
+#configAuth { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#configAuth input { max-width: 100%; }
+#configActions:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
