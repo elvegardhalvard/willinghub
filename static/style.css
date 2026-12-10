@@ -578,3 +578,21 @@ body.is-main-page { touch-action: pan-y pinch-zoom; overflow-x: clip; }
     display: block;
     pointer-events: none;
 }
+
+.status-alerts { margin-bottom: 18px; }
+.status-alerts .card-header { margin-bottom: 10px; }
+.status-alerts h2 { margin: 0; }
+.status-alerts p { margin: 0 0 8px; }
+.status-alerts details { margin-top: 12px; }
+.status-alerts summary { cursor: pointer; color: var(--text-muted); font-size: .85rem; }
+.status-alerts ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.status-alert {
+    border-inline-start: 3px solid var(--alert-color);
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: var(--alert-bg);
+}
+.status-alert strong { display: block; color: var(--alert-color); font-size: .8rem; margin-bottom: 2px; }
+.status-alert[data-level="critical"] { --alert-color: #ff9d9d; --alert-bg: #432b38; }
+.status-alert[data-level="warning"] { --alert-color: #ffdc87; --alert-bg: #3b342b; }
+.status-alert[data-level="info"] { --alert-color: #9be5ba; --alert-bg: #193936; }
