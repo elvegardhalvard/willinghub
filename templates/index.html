@@ -14,7 +14,9 @@
         <nav id="mainPages" class="main-pages" aria-label="Hovedsider">
             <a href="#status-view" aria-current="page">Status</a>
             <a href="#home-view">Hjem</a>
+            <a href="#config-view">Config</a>
         </nav>
+        <p id="pullRefreshHint" class="pull-refresh-hint" aria-hidden="true" hidden></p>
         <div id="mainPageViewport" class="main-page-viewport">
         <section id="status-view" class="app-view active" data-title="Status">
             <h1>Båtstatus</h1>
@@ -114,6 +116,32 @@
             </div>
         </section>
 
+        <section id="config-view" class="app-view" data-title="Config">
+            <h1>Config</h1>
+            <section class="card config-card">
+                <h2>Willing Hub</h2>
+                <button id="configReload" class="mode-button" type="button">Last inn siden på nytt</button>
+                <dl class="status-readings">
+                    <div><dt>Tjeneste</dt><dd id="configService">–</dd></div>
+                    <div><dt>Versjon på Pi</dt><dd id="configVersion">–</dd></div>
+                    <div><dt>Siste SmartShunt-måling</dt><dd id="configBle">–</dd></div>
+                </dl>
+            </section>
+            <section class="card config-card">
+                <h2>Administrasjon</h2>
+                <form id="configAuth">
+                    <label for="configSecret">Admin-passord</label>
+                    <input id="configSecret" type="password" autocomplete="current-password" required>
+                    <button class="mode-button" type="submit">Lås opp</button>
+                </form>
+                <div id="configActions" hidden>
+                    <button class="mode-button" type="button" data-admin-action="restart-hub">Restart Willing Hub</button>
+                    <button class="mode-button" type="button" data-admin-action="reboot">Restart Pi</button>
+                    <button class="mode-button" type="button" data-admin-action="poweroff">Slå av Pi</button>
+                </div>
+                <p id="configMessage" class="system-note" role="status">Administrasjon krever privat Tailscale Serve-tilgang.</p>
+            </section>
+        </section>
         </div>
 
         <section id="navigation-view" class="app-view" data-title="Navigasjon">
