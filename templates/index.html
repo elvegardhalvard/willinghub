@@ -18,6 +18,24 @@
         <div id="mainPageViewport" class="main-page-viewport">
         <section id="status-view" class="app-view active" data-title="Status">
             <h1>Båtstatus</h1>
+            <section class="card status-alerts" aria-labelledby="statusAlertsTitle">
+                <div class="card-header"><h2 id="statusAlertsTitle">Varsler</h2></div>
+                <div id="statusAlertLive" role="status">
+                    <p id="statusAlertEmpty">Venter på batteridata.</p>
+                    <p id="statusBatteryCritical" class="status-alert" data-level="critical" hidden><strong>Kritisk</strong> Batteriet er under 15 %.</p>
+                    <p id="statusBatteryWarning" class="status-alert" data-level="warning" hidden><strong>Advarsel</strong> Batteriet er under 30 %.</p>
+                </div>
+                <details>
+                    <summary>Eksempler på kommende varsler</summary>
+                    <ul>
+                        <li class="status-alert" data-level="critical"><strong>Kritisk</strong> Temperaturen i salongen er under frysepunktet.</li>
+                        <li class="status-alert" data-level="warning"><strong>Advarsel</strong> Solcellepanelet har ikke levert strøm på fire dager.</li>
+                        <li class="status-alert" data-level="warning"><strong>Advarsel</strong> Temperaturen i salongen er nær frysepunktet.</li>
+                        <li class="status-alert" data-level="info"><strong>Info</strong> Lyset i forpiggen har vært på i mer enn ti timer. Har du husket å skru det av?</li>
+                        <li class="status-alert" data-level="info"><strong>Info</strong> Værmeldingen sier flere plussgrader i dag. Vurder å skru av varmen.</li>
+                    </ul>
+                </details>
+            </section>
             <div class="dashboard status-dashboard">
                 <section class="card">
                     <div class="card-header"><h2>Batteri</h2></div>
