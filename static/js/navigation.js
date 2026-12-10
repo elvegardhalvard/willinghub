@@ -2,7 +2,7 @@ import { showAnchorAlarm } from "./anchor-alarm.js";
 
 const HOME_VIEW = "home-view";
 const STATUS_VIEW = "status-view";
-const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW];
+const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW, "config-view"];
 
 function showView(viewId, updateHash = true) {
     const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
@@ -60,6 +60,7 @@ function initMainPages() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let gesture;
     let slide;
+    const refreshHint = document.getElementById("pullRefreshHint");
 
     function renderSlide(offset) {
         slide.offset = offset;
@@ -69,7 +70,7 @@ function initMainPages() {
 
     function beginSlide(from, to) {
         const width = viewport.clientWidth;
-        const entry = to.id === HOME_VIEW ? width : -width;
+        const entry = MAIN_VIEWS.indexOf(to.id) > MAIN_VIEWS.indexOf(from.id) ? width : -width;
         slide = { from, to, entry, offset: 0 };
         viewport.classList.add("is-sliding");
         to.inert = true;
@@ -125,13 +126,14 @@ function initMainPages() {
     document.addEventListener("touchstart", event => {
         if (event.touches.length !== 1) {
             gesture = null;
+            refreshHint.hidden = true;
             settle(false);
             return;
         }
         const from = activeView();
         if (!from || slide || document.querySelector(".modal.active, dialog[open]")) return;
         const touch = event.touches[0];
-        gesture = { from, x: touch.clientX, y: touch.clientY, time: event.timeStamp };
+        gesture = { from, x: touch.clientX, y: touch.clientY, time: event.timeStamp, atTop: window.scrollY <= 0 };
     }, { passive: true });
 
     document.addEventListener("touchmove", event => {
@@ -140,13 +142,19 @@ function initMainPages() {
         const dx = touch.clientX - gesture.x;
         const dy = touch.clientY - gesture.y;
         if (!slide) {
+            if (gesture.refreshing || (gesture.atTop && dy > 12 && dy > 1.35 * Math.abs(dx))) {
+                gesture.refreshing = true;
+                if (event.cancelable) event.preventDefault();
+                refreshHint.hidden = false;
+                refreshHint.textContent = dy >= 80 ? "Slipp for å oppdatere" : "Dra ned for å oppdatere";
+                return;
+            }
             if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
                 gesture = null;
                 return;
             }
-            const toId = gesture.from.id === STATUS_VIEW ? HOME_VIEW : STATUS_VIEW;
-            const correctDirection = toId === HOME_VIEW ? dx < 0 : dx > 0;
-            if (Math.abs(dx) < 10 || Math.abs(dx) < 1.35 * Math.abs(dy) || !correctDirection) return;
+            const toId = MAIN_VIEWS[MAIN_VIEWS.indexOf(gesture.from.id) - Math.sign(dx)];
+            if (Math.abs(dx) < 10 || Math.abs(dx) < 1.35 * Math.abs(dy) || !toId) return;
             beginSlide(gesture.from, document.getElementById(toId));
         }
         if (event.cancelable) event.preventDefault();
@@ -156,11 +164,18 @@ function initMainPages() {
 
     document.addEventListener("touchcancel", () => {
         gesture = null;
+        refreshHint.hidden = true;
         settle(false);
     });
     document.addEventListener("touchend", event => {
         const start = gesture;
         gesture = null;
+        const end = event.changedTouches[0];
+        refreshHint.hidden = true;
+        if (start?.refreshing && event.touches.length === 0 && end.clientY - start.y >= 80) {
+            location.reload();
+            return;
+        }
         if (!start || !slide) return;
         const dx = event.changedTouches[0].clientX - start.x;
         const distance = -Math.sign(slide.entry) * dx;
