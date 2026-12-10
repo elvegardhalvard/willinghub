@@ -1,3 +1,4 @@
+import { initConfig } from "./js/config.js";
 import { initAis } from "./js/ais.js";
 import { startVictronUpdates } from "./js/victron.js";
 import { initModals } from "./js/modals.js";
@@ -24,3 +25,5 @@ chargerPlugPower.addEventListener("click", () => {
 });
 
 initAis();
+
+initConfig();
