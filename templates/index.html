@@ -2,61 +2,147 @@
 <html lang="no">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#06141f">
+    <meta name="color-scheme" content="dark">
     <title>Willing Hub</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <header class="app-header">
-        <button id="backButton" class="back-button" type="button" aria-label="Tilbake til hjem" hidden>‹</button>
-        <div>
-            <span class="eyebrow">WILLING HUB</span>
-            <h1 id="pageTitle">Hjem</h1>
-        </div>
-        <div id="connection-status" class="connection-status" aria-live="polite">kobler til</div>
-    </header>
-
     <main class="app-shell">
-        <section id="home-view" class="app-view active" data-title="Hjem">
+        <button id="backButton" class="back-button" type="button" aria-label="Tilbake til hjem" hidden>‹</button>
+        <nav id="mainPages" class="main-pages" aria-label="Hovedsider">
+            <a href="#status-view" aria-current="page">Status</a>
+            <a href="#home-view">Hjem</a>
+            <a href="#config-view">Config</a>
+        </nav>
+        <p id="pullRefreshHint" class="pull-refresh-hint" aria-hidden="true" hidden></p>
+        <div id="mainPageViewport" class="main-page-viewport">
+        <section id="status-view" class="app-view active" data-title="Status">
+            <h1>Båtstatus</h1>
+            <section class="card status-alerts" aria-labelledby="statusAlertsTitle">
+                <div class="card-header"><h2 id="statusAlertsTitle">Varsler</h2></div>
+                <div id="statusAlertLive" role="status">
+                    <p id="statusAlertEmpty">Venter på batteridata.</p>
+                    <p id="statusBatteryCritical" class="status-alert" data-level="critical" hidden><strong>Kritisk</strong> Batteriet er under 15 %.</p>
+                    <p id="statusBatteryWarning" class="status-alert" data-level="warning" hidden><strong>Advarsel</strong> Batteriet er under 30 %.</p>
+                </div>
+                <details>
+                    <summary>Eksempler på kommende varsler</summary>
+                    <ul>
+                        <li class="status-alert" data-level="critical"><strong>Kritisk</strong> Temperaturen i salongen er under frysepunktet.</li>
+                        <li class="status-alert" data-level="warning"><strong>Advarsel</strong> Solcellepanelet har ikke levert strøm på fire dager.</li>
+                        <li class="status-alert" data-level="warning"><strong>Advarsel</strong> Temperaturen i salongen er nær frysepunktet.</li>
+                        <li class="status-alert" data-level="info"><strong>Info</strong> Lyset i forpiggen har vært på i mer enn ti timer. Har du husket å skru det av?</li>
+                        <li class="status-alert" data-level="info"><strong>Info</strong> Værmeldingen sier flere plussgrader i dag. Vurder å skru av varmen.</li>
+                    </ul>
+                </details>
+            </section>
+            <div class="dashboard status-dashboard">
+                <section class="card">
+                    <div class="card-header"><h2>Batteri</h2></div>
+                    <div class="status-battery">
+                        <strong id="statusBatterySoc">– %</strong>
+                        <strong id="statusBatteryPower">– W</strong>
+                    </div>
+                    <p id="statusBatteryNote" class="system-note">Venter på SmartShunt</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Posisjon</h2></div>
+                    <p class="system-note">Venter på GPS fra Garmin</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Forpigg</h2></div>
+                    <dl class="status-readings">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Salong</h2></div>
+                    <dl class="status-readings">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
+                </section>
+                <section class="card status-weather">
+                    <div class="card-header"><h2>Værmelding</h2></div>
+                    <p class="system-note">Værmelding for båtens posisjon krever GPS og internett.</p>
+                </section>
+            </div>
+        </section>
+
+        <section id="home-view" class="app-view" data-title="Hjem">
             <div class="home-intro">
-                <p class="eyebrow">BÅTSYSTEMER</p>
+                <p class="eyebrow">WILLING HUB</p>
                 <h2>Hiv o Hoi.</h2>
-                <p>Velg et system for å åpne kontrollpanelet.</p>
             </div>
 
-            <nav class="menu-grid" aria-label="Hovedmeny">
-                <button class="menu-tile favorite" type="button" data-view="favorite-1-view">
-                    <span class="tile-icon">★</span><span>Favoritt 1</span><small>Din hurtigvisning</small>
-                </button>
-                <button class="menu-tile favorite" type="button" data-view="favorite-2-view">
-                    <span class="tile-icon">★</span><span>Favoritt 2</span><small>Din hurtigvisning</small>
-                </button>
+            <nav id="homeMenu" class="menu-grid" aria-label="Hovedmeny">
                 <button class="menu-tile" type="button" data-view="navigation-view">
-                    <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot og kurs</small>
+                    <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot, GPS og kart</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="sailing-view">
                     <span class="tile-icon">◢</span><span>Kryssvinkel</span><small>Finn beste fremdrift mot vinden</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="energy-view">
-                    <span class="tile-icon">ϟ</span><span>Energi</span><small>Batteri og solcelle</small>
+                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2 4 14h7l-1 8 10-12h-7l.5-8Z" fill="currentColor"/></svg><span>Energi</span><small>Batteri og solcelle</small>
                 </button>
                 <button class="menu-tile" type="button" data-view="hvac-view">
-                    <span class="tile-icon">⌁</span><span>HVAC</span><small>Varme og ventilasjon</small>
+                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7M2 10l3-3 3 3m0 0 3-3 3 3m0 0 3-3 3 3"/></svg><span>HVAC</span><small>Varme og ventilasjon</small>
                 </button>
-                <button class="menu-tile" type="button" data-view="lights-view">
-                    <span class="tile-icon">☼</span><span>Lys</span><small>Soner, farger og effekter</small>
+                <button class="menu-tile lights-menu-tile" type="button" data-view="lights-view">
+                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-5c0-2-3-3-3-7a6 6 0 1 1 12 0c0 4-3 5-3 7"/></svg>
+                    <span class="lights-menu-label">Lys</span>
+                    <small class="lights-menu-caption">Totalt</small>
+                    <strong class="light-power-total" id="lightPowerTotal">0 W</strong>
+                </button>
+                <button class="menu-tile" type="button" data-view="internet-view">
+                    <span class="tile-icon" aria-hidden="true">◉</span><span>Internett</span><small>Teltonika RUT200</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="anchor-view" id="anchorHomeCard">
+                    <span id="anchorHomeStatus" hidden>active</span>
+                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M3 13v3a9 9 0 0 0 18 0v-3M3 13l3 2m15-2-3 2"/></svg><span>Ankeralarm</span><small>Posisjon og radius</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="ais-view">
+                    <span class="tile-icon" aria-hidden="true">◎</span><span>AIS</span><small>Fartøy rundt båten</small>
                 </button>
             </nav>
+            <div class="menu-order-controls">
+                <button id="menuOrderButton" class="menu-order-button" type="button" aria-controls="homeMenu" aria-pressed="false">Endre rekkefølge</button>
+                <p id="menuOrderStatus" class="system-note" role="status"></p>
+            </div>
         </section>
 
-        <section id="favorite-1-view" class="app-view" data-title="Favoritt 1">
-            <div class="empty-state card"><span>★</span><h2>Favoritt 1</h2><p>Her kan vi senere samle kontrollene du bruker mest.</p></div>
+        <section id="config-view" class="app-view" data-title="Config">
+            <h1>Config</h1>
+            <section class="card config-card">
+                <h2>Willing Hub</h2>
+                <button id="configReload" class="mode-button" type="button">Last inn siden på nytt</button>
+                <dl class="status-readings">
+                    <div><dt>Tjeneste</dt><dd id="configService">–</dd></div>
+                    <div><dt>Versjon på Pi</dt><dd id="configVersion">–</dd></div>
+                    <div><dt>Siste SmartShunt-måling</dt><dd id="configBle">–</dd></div>
+                </dl>
+            </section>
+            <section class="card config-card">
+                <h2>Administrasjon</h2>
+                <form id="configAuth">
+                    <label for="configSecret">Admin-passord</label>
+                    <input id="configSecret" type="password" autocomplete="current-password" required>
+                    <button class="mode-button" type="submit">Lås opp</button>
+                </form>
+                <div id="configActions" hidden>
+                    <button class="mode-button" type="button" data-admin-action="restart-hub">Restart Willing Hub</button>
+                    <button class="mode-button" type="button" data-admin-action="reboot">Restart Pi</button>
+                    <button class="mode-button" type="button" data-admin-action="poweroff">Slå av Pi</button>
+                </div>
+                <p id="configMessage" class="system-note" role="status">Administrasjon krever privat Tailscale Serve-tilgang.</p>
+            </section>
         </section>
-
-        <section id="favorite-2-view" class="app-view" data-title="Favoritt 2">
-            <div class="empty-state card"><span>★</span><h2>Favoritt 2</h2><p>Denne siden er klar for en egen hurtigvisning.</p></div>
-        </section>
+        </div>
 
         <section id="navigation-view" class="app-view" data-title="Navigasjon">
             <div class="section-heading"><p class="eyebrow">STYRING</p><h2>Navigasjon</h2></div>
@@ -74,6 +160,90 @@
                     <button id="standbyButton" class="mode-button" type="button">STANDBY</button>
                     <button id="autoButton" class="mode-button primary-button" type="button">AUTO</button>
                 </div>
+            </section>
+            <section class="card">
+                <div class="card-header">
+                    <div><span class="card-kicker">GARMIN GPSMAP 723</span><h2>Koordinater</h2></div>
+                    <span class="status-pill">Venter på tilkobling</span>
+                </div>
+                <div class="zone-list">
+                        <div><span class="metric-label">Breddegrad</span><strong>—</strong></div>
+                        <div><span class="metric-label">Lengdegrad</span><strong>—</strong></div>
+                        <div><span class="metric-label">Fart over grunn</span><strong>—</strong></div>
+                        <div><span class="metric-label">Kurs over grunn</span><strong>—</strong></div>
+                </div>
+                <p class="system-note">Posisjon, fart og kurs blir tilgjengelig når Pi mottar NMEA 0183-data fra Garmin.</p>
+            </section>
+            <section class="card">
+                <div class="card-header"><h2>Kart</h2></div>
+                <iframe id="gpsMap" class="gps-map" title="Kart over Oslofjorden"
+                    data-src="https://www.openstreetmap.org/export/embed.html?bbox=10.17%2C59.32%2C10.95%2C60.02&amp;layer=mapnik"></iframe>
+                <p class="system-note">Kartet krever internett. Båtmarkøren venter på GPS-data fra Garmin.</p>
+            </section>
+        </section>
+
+        <section id="ais-view" class="app-view" data-title="AIS">
+            <div class="section-heading"><h2>AIS</h2><p class="system-note">Demodata · Nord opp · Rekkevidde 3 nm</p></div>
+            <div class="ais-layout">
+                <div class="ais-radar" role="group" aria-label="AIS-radar med simulerte fartøy">
+                    <span class="ais-compass ais-north" aria-hidden="true">N</span>
+                    <span class="ais-compass ais-east" aria-hidden="true">Ø</span>
+                    <span class="ais-compass ais-south" aria-hidden="true">S</span>
+                    <span class="ais-compass ais-west" aria-hidden="true">V</span>
+                    <div id="aisTracks" class="ais-tracks" aria-hidden="true"></div>
+                    <span class="ais-own" title="Egen båt, kurs 030°" aria-label="Egen båt, kurs 030 grader"></span>
+                    <div id="aisTargets"></div>
+                </div>
+                <section class="card ais-details" aria-label="Valgt fartøy" aria-live="polite">
+                    <p id="aisPrompt">Trykk på en hvit prikk for å se fartøydata.</p>
+                    <div id="aisDetails" hidden>
+                        <div class="card-header">
+                            <div><span id="aisType" class="card-kicker"></span><h2 id="aisName"></h2></div>
+                        </div>
+                        <dl class="ais-metrics">
+                            <div><dt>Kallesignal</dt><dd id="aisCallSign"></dd></div>
+                            <div><dt>Avstand</dt><dd id="aisRange"></dd></div>
+                            <div><dt>Peiling</dt><dd id="aisBearing"></dd></div>
+                            <div><dt>Kurs over grunn</dt><dd id="aisCourse"></dd></div>
+                            <div><dt>Fart over grunn</dt><dd id="aisSpeed"></dd></div>
+                            <div><dt>Nærmeste passering (CPA)</dt><dd id="aisCpa"></dd></div>
+                            <div><dt>Tid til passering (TCPA)</dt><dd id="aisTcpa"></dd></div>
+                        </dl>
+                        <p id="aisLegend" class="system-note">Heltrukne linjer viser bevegelsen fram til passering. Den stiplede linjen viser avstanden mellom båtene da.</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section id="anchor-view" class="app-view" data-title="Ankeralarm">
+            <h1>Ankeralarm</h1>
+            <section class="card anchor-card">
+                <div class="anchor-actions">
+                    <button id="anchorSet" class="light-tile anchor-action" type="button" disabled>Sett posisjon</button>
+                    <button id="anchorOptions" class="light-tile anchor-action" type="button" aria-haspopup="dialog">Velg varsling</button>
+                </div>
+                <label id="anchorRadiusRow" class="slider-row" for="anchorRadius" hidden>
+                    <span><strong>Radius</strong><output id="anchorRadiusValue" for="anchorRadius">35 m</output></span>
+                    <input id="anchorRadius" type="range" min="5" max="100" value="35">
+                </label>
+                <div class="anchor-map-frame">
+                    <div id="anchorMap" aria-label="Kart for ankeralarm"></div>
+                    <div id="anchorPin" aria-hidden="true" hidden></div>
+                </div>
+                <p id="anchorStatus" class="anchor-status" role="status">Laster kart …</p>
+                <dialog id="anchorOptionsDialog" aria-labelledby="anchorOptionsTitle">
+                    <form method="dialog">
+                        <h2 id="anchorOptionsTitle">Velg varsling</h2>
+                        <fieldset class="anchor-alert-options">
+                            <legend class="metric-label">Varslingstype</legend>
+                            <label><input id="anchorFlash" type="checkbox"> Blinkende lys i båten</label>
+                            <label><input id="anchorAudio" type="checkbox"> Lyd fra mobil</label>
+                            <label><input id="anchorSpeaker" type="checkbox"> Lyd fra høyttaler</label>
+                        </fieldset>
+                        <p class="system-note">Båtlys og høyttaler venter på tilkobling.</p>
+                        <button class="mode-button" type="submit">Ferdig</button>
+                    </form>
+                </dialog>
             </section>
         </section>
 
@@ -122,10 +292,33 @@
                     <div class="card-header"><div><span class="card-kicker">SMARTSOLAR</span><h2>Solcelle</h2></div><span class="solar-icon">☀</span></div>
                     <div class="hero-value solar-value"><span id="solarPower">76</span><span class="unit">W</span></div>
                     <div class="detail-grid">
-                        <div class="metric"><span class="metric-label">Spenning</span><strong><span id="solarVoltage">18.4</span> <small>V</small></strong></div>
+                        <div class="metric"><span class="metric-label">Panelspenning</span><strong><span id="solarVoltage">–</span> <small>V</small></strong></div>
                         <div class="metric"><span class="metric-label">Strøm</span><strong><span id="solarCurrent">4.1</span> <small>A</small></strong></div>
                     </div>
                     <div class="card-hint">Trykk for historikk <span>→</span></div>
+                </section>
+
+                <section class="card charger-card">
+                    <div class="card-header">
+                        <div><span class="card-kicker">VICTRON BLUE SMART</span><h2>Smartlader</h2></div>
+                        <span class="status-pill">Venter på data</span>
+                    </div>
+                    <div class="control-row charger-control">
+                        <div><strong>Smartplugg</strong><small>Demomodus</small></div>
+                        <button id="chargerPlugPower" class="power-button" type="button" aria-label="Smartplugg for laderen, demomodus" aria-pressed="false">AV</button>
+                    </div>
+                    <div class="detail-grid charger-metrics">
+                        <div class="metric"><span class="metric-label">Ladespenning</span><strong><span id="chargerVoltage">–</span> <small>V</small></strong></div>
+                        <div class="metric"><span class="metric-label">Ladestrøm</span><strong><span id="chargerCurrent">–</span> <small>A</small></strong></div>
+                        <div class="metric"><span class="metric-label">Ladeeffekt</span><strong><span id="chargerPower">–</span> <small>W</small></strong></div>
+                        <div class="metric"><span class="metric-label">Ladefase</span><strong id="chargerStage">–</strong></div>
+                    </div>
+                    <h3>Levert fra laderen</h3>
+                    <div class="detail-grid charger-history">
+                        <div class="metric"><span class="metric-label">Siste 24 t</span><strong><span id="chargerEnergyDay">–</span> <small>kWh</small></strong></div>
+                        <div class="metric"><span class="metric-label">Siste 7 dager</span><strong><span id="chargerEnergyWeek">–</span> <small>kWh</small></strong></div>
+                        <div class="metric"><span class="metric-label">Totalt</span><strong><span id="chargerEnergyTotal">–</span> <small>kWh</small></strong></div>
+                    </div>
                 </section>
             </div>
         </section>
@@ -139,42 +332,161 @@
                 <div class="control-row"><span><strong>Viftemodus</strong><small>Automatisk regulering</small></span><div class="segmented-control" id="fanControl"><button class="active" type="button" data-fan="auto">Auto</button><button type="button" data-fan="low">Lav</button><button type="button" data-fan="high">Høy</button></div></div>
                 <div class="system-note"><span class="status-dot muted"></span><span id="heaterStatus">Varmeren er ikke koblet til ennå</span></div>
             </section>
-        </section>
-
-        <section id="lights-view" class="app-view" data-title="Lys">
-            <div class="section-heading"><p class="eyebrow">BELYSNING</p><h2>Lys</h2></div>
-            <div class="lights-layout">
-                <section class="card control-card">
-                    <div class="card-header"><div><span class="card-kicker">ALLE SONER</span><h2>Hovedstyring</h2></div><button id="lightsPower" class="power-button active" type="button" aria-pressed="true">PÅ</button></div>
-                    <label class="slider-row"><span><strong>Lysstyrke</strong><output id="brightnessOutput">70%</output></span><input id="brightnessSlider" type="range" min="0" max="100" value="70"></label>
-                    <label class="slider-row"><span><strong>Hvitt lys</strong><output id="whiteOutput">45%</output></span><input id="whiteSlider" type="range" min="0" max="100" value="45"></label>
-                    <label class="color-row"><span><strong>Farge</strong><small>RGB-belysning</small></span><input id="lightColor" type="color" value="#38c6d9" aria-label="Velg lysfarge"></label>
+            <div class="dashboard hvac-climate">
+                <section class="card">
+                    <div class="card-header"><h2>Forpigg</h2></div>
+                    <dl class="status-readings" data-climate="forepeak">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
                 </section>
                 <section class="card">
-                    <div class="card-header"><div><span class="card-kicker">RGBIC</span><h2>Effekter</h2></div></div>
-                    <div class="scene-grid" id="sceneGrid">
-                        <button class="scene-button active" type="button" data-scene="Rolig"><span class="scene-swatch calm"></span>Rolig</button>
-                        <button class="scene-button" type="button" data-scene="Basseng"><span class="scene-swatch pool"></span>Basseng</button>
-                        <button class="scene-button" type="button" data-scene="Kveld"><span class="scene-swatch evening"></span>Kveld</button>
-                        <button class="scene-button" type="button" data-scene="Natt"><span class="scene-swatch night"></span>Natt</button>
-                    </div>
-                    <p class="system-note">Styringen er klar i grensesnittet, men sender foreløpig ikke kommandoer til LED-kontrolleren.</p>
-                </section>
-                <section class="card zones-card">
-                    <div class="card-header"><div><span class="card-kicker">SONER</span><h2>Individuell styring</h2></div></div>
-                    <div class="zone-list">
-                        <label><span>Tak babord</span><input type="checkbox" checked></label><label><span>Tak styrbord</span><input type="checkbox" checked></label><label><span>Salongsofa</span><input type="checkbox" checked></label><label><span>Stemningslys</span><input type="checkbox"></label>
-                    </div>
+                    <div class="card-header"><h2>Salong</h2></div>
+                    <dl class="status-readings" data-climate="saloon">
+                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    </dl>
+                    <p class="system-note">Venter på Shelly-sensor</p>
                 </section>
             </div>
         </section>
+
+        <section id="lights-view" class="app-view" data-title="Lys">
+            <h1 class="lights-title">Lys</h1>
+            <div class="boat-model" role="group" aria-label="Båtmodell sett ovenfra, med baugen til venstre">
+                <div class="boat-hull" aria-hidden="true"></div>
+                <div class="boat-deck">
+                    <div id="forepeak-glow" class="boat-zone boat-forepeak">
+                    </div>
+                    <div id="port-glow" class="boat-zone boat-port">
+                    </div>
+                    <div id="starboard-glow" class="boat-zone boat-starboard">
+                    </div>
+                    <div class="boat-cockpit" aria-hidden="true"></div>
+                </div>
+                <div id="underwater-glow" class="boat-underwater">
+                </div>
+                <button type="button" class="boat-light-button" data-boat-light="forepeak" aria-label="Forpigg" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+                <button type="button" class="boat-light-button" data-boat-light="port" aria-label="Salong babord" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+                <button type="button" class="boat-light-button" data-boat-light="starboard" aria-label="Salong styrbord" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+                <button type="button" class="boat-light-button" data-boat-light="underwater" aria-label="Undervannslys" aria-pressed="false"><span class="boat-sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+            </div>
+            <div class="lights-layout">
+                <section data-light-zone="forepeak">
+                    <div class="light-dimmer">
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Forpigg</span>
+                            <span id="forepeak-power" class="light-power">0 W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Forpigg">
+                    </div>
+                </section>
+                <section data-light-zone="port">
+                    <div class="light-dimmer has-palette">
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Salong babord</span>
+                            <span id="port-power" class="light-power">0 W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong babord">
+                        <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong babord" aria-expanded="false" aria-controls="port-palette"><span aria-hidden="true">🎨</span></button>
+                    </div>
+                    <div id="port-palette" class="light-palette" hidden>
+                        <div class="light-presets" role="group" aria-label="Forhåndsvalg, Salong babord">
+                            <button type="button" class="light-preset" data-color="#ffd28e" data-white="100" style="--swatch: #ffd28e"><span aria-hidden="true"></span>Varmhvit</button>
+                            <button type="button" class="light-preset" data-color="#38bdf8" data-white="0" style="--swatch: #38bdf8"><span aria-hidden="true"></span>Havblå</button>
+                            <button type="button" class="light-preset" data-color="#55d6a4" data-white="0" style="--swatch: #55d6a4"><span aria-hidden="true"></span>Nordlys</button>
+                            <button type="button" class="light-preset" data-color="#ff9070" data-white="0" style="--swatch: #ff9070"><span aria-hidden="true"></span>Solnedgang</button>
+                            <button type="button" class="light-preset" data-color="#c49aff" data-white="0" style="--swatch: #c49aff"><span aria-hidden="true"></span>Lavendel</button>
+                        </div>
+                        <div class="light-options">
+                            <label for="port-color">Egendefinert farge</label>
+                            <input id="port-color" class="light-color" type="color" value="#38c6d9">
+                            <label for="port-white">Varmhvit <output class="light-white-value" for="port-white">45%</output></label>
+                            <input id="port-white" class="light-white" type="range" min="0" max="100" value="45">
+                        </div>
+                    </div>
+                </section>
+                <section data-light-zone="starboard">
+                    <div class="light-dimmer has-palette">
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Salong styrbord</span>
+                            <span id="starboard-power" class="light-power">0 W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Salong styrbord">
+                        <button type="button" class="light-palette-button" aria-label="Fargepalett, Salong styrbord" aria-expanded="false" aria-controls="starboard-palette"><span aria-hidden="true">🎨</span></button>
+                    </div>
+                    <div id="starboard-palette" class="light-palette" hidden>
+                        <div class="light-presets" role="group" aria-label="Forhåndsvalg, Salong styrbord">
+                            <button type="button" class="light-preset" data-color="#ffd28e" data-white="100" style="--swatch: #ffd28e"><span aria-hidden="true"></span>Varmhvit</button>
+                            <button type="button" class="light-preset" data-color="#38bdf8" data-white="0" style="--swatch: #38bdf8"><span aria-hidden="true"></span>Havblå</button>
+                            <button type="button" class="light-preset" data-color="#55d6a4" data-white="0" style="--swatch: #55d6a4"><span aria-hidden="true"></span>Nordlys</button>
+                            <button type="button" class="light-preset" data-color="#ff9070" data-white="0" style="--swatch: #ff9070"><span aria-hidden="true"></span>Solnedgang</button>
+                            <button type="button" class="light-preset" data-color="#c49aff" data-white="0" style="--swatch: #c49aff"><span aria-hidden="true"></span>Lavendel</button>
+                        </div>
+                        <div class="light-options">
+                            <label for="starboard-color">Egendefinert farge</label>
+                            <input id="starboard-color" class="light-color" type="color" value="#38c6d9">
+                            <label for="starboard-white">Varmhvit <output class="light-white-value" for="starboard-white">45%</output></label>
+                            <input id="starboard-white" class="light-white" type="range" min="0" max="100" value="45">
+                        </div>
+                    </div>
+                </section>
+                <section data-light-zone="underwater">
+                    <div class="light-dimmer has-palette">
+                        <button type="button" class="light-tile" aria-pressed="false">
+                            <span class="light-tile-name">Undervannslys</span>
+                            <span id="underwater-power" class="light-power">0 W</span>
+                            <span class="light-tile-status" aria-hidden="true">Av</span>
+                        </button>
+                        <input class="light-slider" type="range" min="0" max="100" value="0" aria-label="Lysstyrke, Undervannslys">
+                        <button type="button" class="light-palette-button" aria-label="Fargepalett, Undervannslys" aria-expanded="false" aria-controls="underwater-palette"><span aria-hidden="true">🎨</span></button>
+                    </div>
+                    <div id="underwater-palette" class="light-palette" hidden>
+                        <div class="light-presets" role="group" aria-label="Forhåndsvalg, Undervannslys">
+                            <button type="button" class="light-preset" data-color="#ffd28e" data-white="100" style="--swatch: #ffd28e"><span aria-hidden="true"></span>Varmhvit</button>
+                            <button type="button" class="light-preset" data-color="#38bdf8" data-white="0" style="--swatch: #38bdf8"><span aria-hidden="true"></span>Havblå</button>
+                            <button type="button" class="light-preset" data-color="#55d6a4" data-white="0" style="--swatch: #55d6a4"><span aria-hidden="true"></span>Nordlys</button>
+                            <button type="button" class="light-preset" data-color="#ff9070" data-white="0" style="--swatch: #ff9070"><span aria-hidden="true"></span>Solnedgang</button>
+                            <button type="button" class="light-preset" data-color="#c49aff" data-white="0" style="--swatch: #c49aff"><span aria-hidden="true"></span>Lavendel</button>
+                        </div>
+                        <div class="light-options">
+                            <label for="underwater-color">Egendefinert farge</label>
+                            <input id="underwater-color" class="light-color" type="color" value="#38bdf8">
+                            <label for="underwater-white">Varmhvit <output class="light-white-value" for="underwater-white">0%</output></label>
+                            <input id="underwater-white" class="light-white" type="range" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <p class="system-note">Demomodus. Trykk for av/på, dra sidelengs for å dimme.</p>
+        </section>
+
+        <section id="internet-view" class="app-view" data-title="Internett">
+            <section class="card">
+                <div class="card-header">
+                    <div><span class="card-kicker">TELTONIKA RUT200</span><h2>Internett</h2></div>
+                    <span class="status-pill">Venter på tilkobling</span>
+                </div>
+                <div class="zone-list">
+                        <div><span class="metric-label">Internettstatus</span><strong>—</strong></div>
+                        <div><span class="metric-label">Aktiv forbindelse</span><strong>—</strong></div>
+                        <div><span class="metric-label">Mobilsignal</span><strong>—</strong></div>
+                </div>
+                <p class="system-note">Ruterstatus blir tilgjengelig når RUT200 er koblet til Willing Hub.</p>
+            </section>
+        </section>
+
     </main>
 
     <footer><span>Willing Hub</span><span>lokalt båtnettverk</span></footer>
 
-    <div class="modal" id="batteryModal"><div class="modal-content"><button class="modal-close" data-close="batteryModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Batteri</h2></div><div class="time-selector" data-target="battery"><button class="active" data-range="minute">Minutt</button><button data-range="hour">Time</button><button data-range="day">Dag</button></div></div><div class="chart-container"><h3>Batterinivå</h3><canvas id="socChart"></canvas></div><div class="chart-container"><h3>Strøm</h3><canvas id="currentChart"></canvas></div><div class="chart-container"><h3>Spenning</h3><canvas id="voltageChart"></canvas></div></div></div>
+    <div class="modal" id="batteryModal"><div class="modal-content"><button class="modal-close" data-close="batteryModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Batteri</h2></div><div class="time-selector" data-target="battery"><button class="active" data-range="hour">Time</button><button data-range="day">Dag</button><button data-range="week">Uke</button></div></div><div class="chart-container"><h3>Batterinivå</h3><canvas id="socChart"></canvas></div><div class="chart-container"><h3>Strøm</h3><canvas id="currentChart"></canvas></div><div class="chart-container"><h3>Spenning</h3><canvas id="voltageChart"></canvas></div></div></div>
 
-    <div class="modal" id="solarModal"><div class="modal-content"><button class="modal-close" data-close="solarModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Solcelle</h2></div><div class="time-selector" data-target="solar"><button class="active" data-range="minute">Minutt</button><button data-range="hour">Time</button><button data-range="day">Dag</button></div></div><div class="chart-container"><h3>Solproduksjon</h3><canvas id="solarChart"></canvas></div></div></div>
+    <div class="modal" id="solarModal"><div class="modal-content"><button class="modal-close" data-close="solarModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Solcelle</h2></div><div class="time-selector" data-target="solar"><button class="active" data-range="day">Dag</button><button data-range="week">Uke</button><button data-range="month">Måned</button></div></div><p class="system-note">Estimert fra logget effekt. Perioder med manglende målinger kan være ufullstendige.</p><div class="chart-container"><h3>Solproduksjon (kWh)</h3><canvas id="solarChart"></canvas></div></div></div>
 
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="module" src="/static/app.js"></script>

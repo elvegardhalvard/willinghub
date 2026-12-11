@@ -22,6 +22,56 @@ import {
 // ============================================================
 
 
+const statusNumber = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
+
+function updateBatteryAlert(soc) {
+    const hasReading = Number.isFinite(soc) && soc >= 0 && soc <= 100;
+    const critical = hasReading && soc < 15;
+    const warning = hasReading && soc >= 15 && soc < 30;
+    document.getElementById("statusBatteryCritical").hidden = !critical;
+    document.getElementById("statusBatteryWarning").hidden = !warning;
+    const empty = document.getElementById("statusAlertEmpty");
+    empty.hidden = critical || warning;
+    const message = hasReading ? "Ingen aktive batterivarsler." : "Venter på batteridata.";
+    if (empty.textContent !== message) empty.textContent = message;
+}
+
+function updateStatusBattery(battery) {
+    const ready = battery?.fresh && battery.voltage > 0;
+    updateBatteryAlert(ready ? battery.soc : null);
+    const age = battery?.age_seconds;
+    setText(["configBle"], Number.isFinite(age)
+        ? age < 60 ? `${age} sek siden` : `${Math.floor(age / 60)} min siden`
+        : "Ingen måling");
+    const power = document.getElementById("statusBatteryPower");
+    const watts = ready && Number.isFinite(battery.power) ? Math.round(battery.power) : null;
+    const flow = watts > 0 ? "in" : watts < 0 ? "out" : "idle";
+    power.dataset.flow = flow;
+    power.textContent = watts === null ? "– W" : `${watts > 0 ? "+" : ""}${statusNumber.format(watts)} W`;
+    setText(["statusBatterySoc"], ready && Number.isFinite(battery.soc) ? `${statusNumber.format(battery.soc)} %` : "– %");
+    setText(["statusBatteryNote"], watts === null ? "Venter på SmartShunt"
+        : flow === "in" ? "Lades" : flow === "out" ? "Tappes" : "Ingen netto effekt");
+}
+
+const energyNumber = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 3 });
+
+function updateBlueSmart(charger, energy) {
+    for (const [id, value, formatter] of [
+        ["chargerVoltage", charger?.voltage, energyNumber],
+        ["chargerCurrent", charger?.current, statusNumber],
+        ["chargerPower", charger?.power, statusNumber],
+        ["chargerEnergyDay", energy?.day, energyNumber],
+        ["chargerEnergyWeek", energy?.week, energyNumber],
+        ["chargerEnergyTotal", energy?.total, energyNumber],
+    ]) {
+        setText([id], Number.isFinite(value) ? formatter.format(value) : "–");
+    }
+    const state = charger?.state;
+    setText(["chargerStage"], state
+        ? state.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase())
+        : "–");
+}
+
 export async function updateLiveData() {
 
     try {
@@ -44,6 +94,9 @@ export async function updateLiveData() {
         const data =
             await response.json();
 
+
+        updateStatusBattery(data.battery);
+        updateBlueSmart(data.charger, data.charger_energy);
 
         setText(
             ["soc"],
@@ -83,7 +136,7 @@ export async function updateLiveData() {
                 "solar-voltage",
                 "solarVoltage"
             ],
-            data.solar.voltage
+            data.solar.voltage ?? "–"
         );
 
 
@@ -108,20 +161,11 @@ export async function updateLiveData() {
         );
 
 
-        setText(
-            ["connection-status"],
-            "online"
-        );
-
     }
 
     catch (error) {
-
-        setText(
-            ["connection-status"],
-            "offline"
-        );
-
+        updateStatusBattery();
+        updateBlueSmart();
 
         console.error(
             "Klarte ikke hente Victron-data:",
@@ -138,11 +182,11 @@ export async function updateLiveData() {
 // ============================================================
 
 
-async function fetchHistory(range) {
+async function fetchHistory(url) {
 
     const response =
         await fetch(
-            `/api/history?range=${range}`
+            url
         );
 
 
@@ -173,9 +217,11 @@ export async function updateBatteryHistory(
 
         const data =
             await fetchHistory(
-                range
+                `/api/history?range=${{ hour: "minute", day: "hour", week: "day" }[range]}`
             );
 
+
+        if (range !== selectedRanges.battery) return;
 
         updateBatteryCharts(
             data,
@@ -209,14 +255,11 @@ export async function updateSolarHistory(
 
         const data =
             await fetchHistory(
-                range
+                `/api/history?range=solar-${range}`
             );
 
 
-        updateSolarChart(
-            data,
-            range
-        );
+        if (range === selectedRanges.solar) updateSolarChart(data);
 
     }
 
