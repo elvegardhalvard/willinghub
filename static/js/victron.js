@@ -136,7 +136,7 @@ export async function updateLiveData() {
                 "solar-voltage",
                 "solarVoltage"
             ],
-            data.solar.voltage
+            data.solar.voltage ?? "–"
         );
 
 
