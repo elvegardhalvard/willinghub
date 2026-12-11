@@ -36,3 +36,30 @@ PI_USER ALL=(root) NOPASSWD: /usr/bin/systemctl --no-block restart willinghub.se
 7. Legg til privat proxy med `sudo tailscale serve --bg --set-path=/admin http://127.0.0.1:5001`. Bekreft begge rutene med `tailscale serve status` og sjekk at Funnel er av for lytteren. Åpne HTTPS-adressen fra en enhet i tailnettet og prøv å låse opp Config.
 
 API-et binder kun til loopback. Det krever identitet fra Tailscale Serve, konfigurert HTTPS-origin og admin-passord ved hver forespørsel. Tjenesten støtter både med og uten at proxyen videresender prefikset `/admin`. Kommandoer for omstart og avslåing av Pi krever en ekstra bekreftelse i grensesnittet.
+
+## Victron Bluetooth
+
+Legg MAC-adresser og Instant Readout-nøkler i `/etc/willinghub-victron.env`.
+Opprett filen med `sudoedit` og sett eier til root og tilgang til 600.
+Oppgi disse variablene for enhetene som er i bruk:
+
+```ini
+SMARTSHUNT_ADDRESS=
+SMARTSHUNT_KEY=
+SMARTSOLAR_ADDRESS=
+SMARTSOLAR_KEY=
+BLUE_SMART_ADDRESS=
+BLUE_SMART_KEY=
+```
+
+Legg inn følgende med `sudo systemctl edit willinghub.service`:
+
+```ini
+[Service]
+EnvironmentFile=/etc/willinghub-victron.env
+```
+
+Kjør `sudo systemctl restart willinghub.service` etter at konfigurasjonen er på plass.
+Sjekk målingene med `curl -fsS http://127.0.0.1:5000/api/victron`.
+Energihistorikken starter ved installasjon og lagres i `data/willing.db`.
+Den viser energi levert fra Blue Smart-utgang 1.
