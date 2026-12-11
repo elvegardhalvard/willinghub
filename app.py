@@ -1,27 +1,28 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
+import os
+import sqlite3
 import subprocess
+import sys
+from pathlib import Path
 import json
 import threading
 import time
-SMARTSHUNT_ADDRESS = "6EE6F6E6-DC4D-1C1B-F5A6-B8EF6C7BC612"
-SMARTSHUNT_KEY = "77e3e67bd18e346624e76f714e85f919"
-SMARTSOLAR_ADDRESS = "782A7408-123D-9189-82FB-62E2C854CD6A"
-SMARTSOLAR_KEY = "4d73871187f5874ba00a7d69cd25be52"
 
 app = Flask(__name__)
+blue_smart_reading = None
+blue_smart_energy = None
 
 
 def victron_ble_worker(address, key, update_function):
 
     process = subprocess.Popen(
         [
-            "victron-ble",
+            str(Path(sys.executable).parent / "victron-ble"),
             "read",
             f"{address}@{key}"
         ],
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
         text=True
     )
 
@@ -42,9 +43,68 @@ def victron_ble_worker(address, key, update_function):
             pass
 
 
+def update_blue_smart(payload):
+    global blue_smart_reading
+
+    voltage = payload.get("output_voltage1")
+    current = payload.get("output_current1")
+    power = voltage * current if voltage is not None and current is not None else None
+    blue_smart_reading = (time.monotonic(), {
+        "voltage": voltage,
+        "current": current,
+        "power": power,
+        "state": payload.get("charge_state"),
+        "error": payload.get("charger_error"),
+    })
+
+
+def record_blue_smart_energy(previous):
+    global blue_smart_energy
+
+    now = time.time()
+    tick = time.monotonic()
+    reading = blue_smart_reading
+    current = None
+    if reading is not None and tick - reading[0] < 15:
+        power = reading[1]["power"]
+        if power is not None:
+            current = (tick, max(0, power))
+
+    with sqlite3.connect(history.db_path) as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS blue_smart_energy (
+                timestamp REAL PRIMARY KEY, kwh REAL NOT NULL
+            )
+        """)
+        if previous is not None and current is not None:
+            seconds = tick - previous[0]
+            if 0 < seconds <= 45:
+                average_watts = (previous[1] + current[1]) / 2
+                db.execute(
+                    "INSERT INTO blue_smart_energy (timestamp, kwh) VALUES (?, ?)",
+                    (now, average_watts * seconds / 3_600_000),
+                )
+
+        day, week, total = db.execute("""
+            SELECT
+                SUM(CASE WHEN timestamp > ? THEN kwh ELSE 0 END),
+                SUM(CASE WHEN timestamp > ? THEN kwh ELSE 0 END),
+                SUM(kwh)
+            FROM blue_smart_energy
+        """, (now - 86400, now - 604800)).fetchone()
+
+    blue_smart_energy = {"day": day, "week": week, "total": total}
+    return current
+
+
 def history_worker():
 
-    last_average_time = time.time()
+    last_average_time = time.monotonic()
+    previous_charger_sample = None
+    try:
+        previous_charger_sample = record_blue_smart_energy(None)
+    except sqlite3.Error:
+        app.logger.exception("Kunne ikke lese laderhistorikken")
 
     while True:
 
@@ -52,11 +112,16 @@ def history_worker():
 
         history.add_sample(data)
 
-        current_time = time.time()
+        current_time = time.monotonic()
 
         if current_time - last_average_time >= 30:
 
             history.create_average_point()
+            try:
+                previous_charger_sample = record_blue_smart_energy(previous_charger_sample)
+            except sqlite3.Error:
+                previous_charger_sample = None
+                app.logger.exception("Kunne ikke lagre laderhistorikken")
 
             last_average_time = current_time
 
@@ -74,9 +139,11 @@ def index():
 @app.route("/api/victron")
 def victron_data():
 
-    return jsonify(
-        victron.to_dict()
-    )
+    data = victron.to_dict()
+    reading = blue_smart_reading
+    data["charger"] = reading[1] if reading and time.monotonic() - reading[0] < 60 else None
+    data["charger_energy"] = blue_smart_energy
+    return jsonify(data)
 
 
 @app.route("/api/history")
@@ -93,35 +160,20 @@ def victron_history():
 
 
 if __name__ == "__main__":
+    devices = {
+        "SMARTSHUNT": victron.update_battery_from_payload,
+        "SMARTSOLAR": victron.update_solar_from_payload,
+        "BLUE_SMART": update_blue_smart,
+    }
+    for device, update in devices.items():
+        address = os.environ.get(f"{device}_ADDRESS")
+        key = os.environ.get(f"{device}_KEY")
+        if address and key:
+            threading.Thread(
+                target=victron_ble_worker, args=(address, key, update), daemon=True
+            ).start()
 
-    shunt_worker = threading.Thread(
-        target=victron_ble_worker,
-        args=(
-            SMARTSHUNT_ADDRESS,
-            SMARTSHUNT_KEY,
-            victron.update_battery_from_payload
-        ),
-        daemon=True
-    )
-
-    solar_worker = threading.Thread(
-        target=victron_ble_worker,
-        args=(
-            SMARTSOLAR_ADDRESS,
-            SMARTSOLAR_KEY,
-            victron.update_solar_from_payload
-        ),
-        daemon=True
-    )
-
-    history_thread = threading.Thread(
-        target=history_worker,
-        daemon=True
-    )
-
-    shunt_worker.start()
-    solar_worker.start()
-    history_thread.start()
+    threading.Thread(target=history_worker, daemon=True).start()
 
     app.run(
         host="127.0.0.1",
