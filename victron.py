@@ -19,7 +19,7 @@ class VictronData:
 
         # SmartSolar
         self.solar_power = 0
-        self.solar_voltage = 0
+        self.solar_voltage = None
         self.solar_current = 0
         self.charger_state = ""
         self.solar_yield_today = 0
