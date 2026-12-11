@@ -53,6 +53,25 @@ function updateStatusBattery(battery) {
         : flow === "in" ? "Lades" : flow === "out" ? "Tappes" : "Ingen netto effekt");
 }
 
+const energyNumber = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 3 });
+
+function updateBlueSmart(charger, energy) {
+    for (const [id, value, formatter] of [
+        ["chargerVoltage", charger?.voltage, energyNumber],
+        ["chargerCurrent", charger?.current, statusNumber],
+        ["chargerPower", charger?.power, statusNumber],
+        ["chargerEnergyDay", energy?.day, energyNumber],
+        ["chargerEnergyWeek", energy?.week, energyNumber],
+        ["chargerEnergyTotal", energy?.total, energyNumber],
+    ]) {
+        setText([id], Number.isFinite(value) ? formatter.format(value) : "–");
+    }
+    const state = charger?.state;
+    setText(["chargerStage"], state
+        ? state.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase())
+        : "–");
+}
+
 export async function updateLiveData() {
 
     try {
@@ -77,6 +96,7 @@ export async function updateLiveData() {
 
 
         updateStatusBattery(data.battery);
+        updateBlueSmart(data.charger, data.charger_energy);
 
         setText(
             ["soc"],
@@ -145,6 +165,7 @@ export async function updateLiveData() {
 
     catch (error) {
         updateStatusBattery();
+        updateBlueSmart();
 
         console.error(
             "Klarte ikke hente Victron-data:",
