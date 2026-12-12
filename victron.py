@@ -18,6 +18,7 @@ class VictronData:
         self.consumed_ah = 0
 
         # SmartSolar
+        self.solar_received_at = None
         self.solar_power = 0
         self.solar_voltage = None
         self.solar_current = 0
@@ -55,6 +56,8 @@ class VictronData:
         self.battery_received_at = time.monotonic()
 
     def update_solar_from_payload(self, payload):
+        if payload.get("solar_power") is not None:
+            self.solar_received_at = time.monotonic()
         self.solar_power = payload.get(
             "solar_power",
             self.solar_power
@@ -91,6 +94,8 @@ class VictronData:
             },
 
             "solar": {
+                "fresh": self.solar_received_at is not None
+                and time.monotonic() - self.solar_received_at < 60,
                 "power": self.solar_power,
                 "voltage": self.solar_voltage,
                 "current": self.solar_current,
@@ -138,10 +143,14 @@ class VictronHistory:
                     soc REAL,
                     voltage REAL,
                     current REAL,
-                    solar REAL
+                    solar REAL,
+                    forecast_quality INTEGER
                 )
             """)
 
+            columns = connection.execute("PRAGMA table_info(victron_history)")
+            if not any(column[1] == "forecast_quality" for column in columns):
+                connection.execute("ALTER TABLE victron_history ADD COLUMN forecast_quality INTEGER")
             connection.commit()
 
 
@@ -156,7 +165,9 @@ class VictronHistory:
 
             "current": data["battery"]["current"],
 
-            "solar": data["solar"]["power"]
+            "solar": data["solar"]["power"],
+            "battery_fresh": data["battery"].get("fresh", False),
+            "solar_fresh": data["solar"].get("fresh", False)
         }
 
         with self.lock:
@@ -180,6 +191,11 @@ class VictronHistory:
 
 
             point = {
+
+                "forecast_quality": (
+                    int(all(sample["battery_fresh"] for sample in self.samples))
+                    | int(all(sample["solar_fresh"] for sample in self.samples)) << 1
+                ),
 
                 "timestamp":
                     self.samples[-1]["timestamp"],
@@ -238,16 +254,18 @@ class VictronHistory:
                     soc,
                     voltage,
                     current,
-                    solar
+                    solar,
+                    forecast_quality
                 )
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (
                     point["timestamp"],
                     point["soc"],
                     point["voltage"],
                     point["current"],
-                    point["solar"]
+                    point["solar"],
+                    point.get("forecast_quality")
                 )
             )
 
