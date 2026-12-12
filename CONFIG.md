@@ -63,3 +63,34 @@ Kjør `sudo systemctl restart willinghub.service` etter at konfigurasjonen er p�
 Sjekk målingene med `curl -fsS http://127.0.0.1:5000/api/victron`.
 Energihistorikken starter ved installasjon og lagres i `data/willing.db`.
 Den viser energi levert fra Blue Smart-utgang 1.
+
+## Pushvarsel hvis Willing Hub blir borte
+
+Opprett en sjekk kalt «Willing Hub» i [Healthchecks.io](https://healthchecks.io/). Sett **Period** til 2 minutter og **Grace Time** til 8 minutter. Koble til [Telegram-integrasjonen](https://healthchecks.io/integrations/telegram/) som privat melding, og aktiver den for denne sjekken. Mobilen må ha Telegram-varsler slått på.
+
+På Pi-en oppretter du en curl-konfigurasjon som kun root kan lese. Legg inn sjekkens Ping URL fra Healthchecks.io. URL-en fungerer som en nøkkel og skal ligge utenfor Git.
+
+```bash
+sudo install -m 600 /dev/null /etc/willinghub-healthchecks.conf
+sudoedit /etc/willinghub-healthchecks.conf
+```
+
+Filen skal inneholde én linje. Bytt ut eksempeladressen med din egen Ping URL.
+
+```ini
+url = "https://hc-ping.com/DIN-PING-ID"
+```
+
+Fra repoet på Pi-en installerer og starter du timeren.
+
+```bash
+sudo install -m 644 systemd/willinghub-heartbeat.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now willinghub-heartbeat.timer
+sudo systemctl start willinghub-heartbeat.service
+systemctl list-timers willinghub-heartbeat.timer
+```
+
+Sjekk at siste ping vises i Healthchecks.io. Timeren sender bare livstegn når det lokale Victron-endepunktet svarer. Den vil derfor varsle ved bortfall av strøm eller internett og når Willing Hub ikke svarer lokalt. En feil som kun rammer Tailscale, eller manglende Bluetooth-målinger mens appen svarer, kan passere sjekken.
+
+For å teste hele varslingskjeden kan du stoppe timeren med `sudo systemctl stop willinghub-heartbeat.timer` og vente på Telegram-varselet, omtrent ti minutter fra siste ping. Start deretter timeren igjen med `sudo systemctl start willinghub-heartbeat.timer` og sjekk at du får beskjed når huben er tilbake. Testen krever ingen restart av Willing Hub.
