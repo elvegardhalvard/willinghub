@@ -145,6 +145,24 @@
                 </div>
                 <p id="configMessage" class="system-note" role="status">Administrasjon krever privat Tailscale Serve-tilgang.</p>
             </section>
+            <section class="card config-card" id="configTodo" aria-labelledby="configTodoTitle">
+                <h2 id="configTodoTitle">Oppgaver for Willing Hub</h2>
+                <ul>
+                    <li><label><input type="checkbox" value="garmin"> Koble Garmin GPSMAP 723 til Pi-en for posisjon, fart og kurs</label></li>
+                    <li><label><input type="checkbox" value="ais"> Koble til AIS-mottaker og vis fartøy på kartet</label></li>
+                    <li><label><input type="checkbox" value="boat-network"> Sett opp lokalt båtnett med Teltonika RUT200</label></li>
+                    <li><label><input type="checkbox" value="lights"> Koble smartlysene til Willing Hub</label></li>
+                    <li><label><input type="checkbox" value="autopilot"> Koble Raymarine ST4000+ til Willing Hub</label></li>
+                    <li><label><input type="checkbox" value="anchor-alarm"> Bruk Garmin-posisjon til ankeralarmen</label></li>
+                    <li><label><input type="checkbox" value="offline-maps"> Gjør kartet tilgjengelig uten internett</label></li>
+                    <li><label><input type="checkbox" value="climate"> Hent temperatur og luftfuktighet fra Shelly-sensorene</label></li>
+                    <li><label><input type="checkbox" value="bilge"> Registrer når lensepumpa går, og varsle ved vanninntrenging</label></li>
+                    <li><label><input type="checkbox" value="engine-data"> Få motordata fra Volvo Penta inn i Willing Hub</label></li>
+                    <li><label><input type="checkbox" value="wind"> Hent vind- og fartsmålinger automatisk til Kryssvinkel</label></li>
+                    <li><label><input type="checkbox" value="offline-alert"> Send pushvarsel når Willing Hub blir utilgjengelig</label></li>
+                </ul>
+                <p class="system-note">Avkrysninger lagres i denne nettleseren.</p>
+            </section>
         </section>
         </div>
 
@@ -518,6 +536,7 @@
 
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="module" src="/static/app.js"></script>
+    <script type="module" src="/static/js/config-todo.js"></script>
 </body>
 </html>
 
