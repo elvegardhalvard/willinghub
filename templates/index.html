@@ -289,6 +289,7 @@
                         <div class="metric"><span class="metric-label">Strøm</span><strong><span id="batteryCurrent">−4.2</span> <small>A</small></strong></div>
                         <div class="metric"><span class="metric-label">Spenning</span><strong><span id="batteryVoltage">13.24</span> <small>V</small></strong></div>
                     </div>
+                    <button type="button" class="mode-button" id="batteryForecastButton" aria-haspopup="dialog">Henter batteriprognose…</button>
                     <div class="card-hint">Trykk for historikk <span>→</span></div>
                 </section>
 
@@ -497,8 +498,27 @@
 
     <div class="modal" id="solarModal"><div class="modal-content"><button class="modal-close" data-close="solarModal">×</button><div class="modal-header"><div><span class="modal-subtitle">Historikk</span><h2>Solcelle</h2></div><div class="time-selector" data-target="solar"><button class="active" data-range="day">Dag</button><button data-range="week">Uke</button><button data-range="month">Måned</button></div></div><p class="system-note">Estimert fra logget effekt. Perioder med manglende målinger kan være ufullstendige.</p><div class="chart-container"><h3>Solproduksjon (kWh)</h3><canvas id="solarChart"></canvas></div></div></div>
 
+    <dialog class="card battery-forecast-dialog" id="batteryForecastDialog" aria-labelledby="batteryForecastTitle">
+        <div class="card-header">
+            <h2 id="batteryForecastTitle">Batteriprognose</h2>
+            <button type="button" class="mode-button">Lukk</button>
+        </div>
+        <p id="batteryForecastResult" role="status">Henter prognose…</p>
+        <form id="batteryForecastOptions">
+            <label>Grense i prosent <input type="number" name="limit" value="30" min="0" max="100" step="1" required></label>
+            <label>Scenario
+                <select name="scenario">
+                    <option value="net">Som siste døgn</option>
+                    <option value="without_solar">Uten sol</option>
+                </select>
+            </label>
+        </form>
+        <p class="system-note" id="batteryForecastBasis"></p>
+    </dialog>
+
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="module" src="/static/app.js"></script>
 </body>
 </html>
+
 
