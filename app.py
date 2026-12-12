@@ -1,5 +1,6 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
+from maintenance import init_maintenance
 import os
 import sqlite3
 import subprocess
@@ -10,6 +11,7 @@ import threading
 import time
 
 app = Flask(__name__)
+init_maintenance(app, history.db_path)
 blue_smart_reading = None
 blue_smart_energy = None
 
