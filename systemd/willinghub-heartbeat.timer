@@ -1,0 +1,10 @@
+[Unit]
+Description=Sjekk Willing Hub hvert andre minutt
+
+[Timer]
+OnActiveSec=15s
+OnUnitActiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
