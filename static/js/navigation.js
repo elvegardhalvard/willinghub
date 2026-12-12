@@ -1,5 +1,7 @@
 import { showAnchorAlarm } from "./anchor-alarm.js";
 
+import { showMaintenance } from "./maintenance.js";
+
 const HOME_VIEW = "home-view";
 const STATUS_VIEW = "status-view";
 const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW, "config-view"];
@@ -20,6 +22,7 @@ function showView(viewId, updateHash = true) {
     }
 
     if (target.id === "anchor-view") showAnchorAlarm();
+    if (target.id === "maintenance-view") showMaintenance();
 
     const isMainPage = to >= 0;
     document.body.classList.toggle("is-main-page", isMainPage);
@@ -260,3 +263,4 @@ function initHomeMenu() {
         status.textContent = "Kortene har byttet plass. Velg to til eller trykk Ferdig.";
     });
 }
+
