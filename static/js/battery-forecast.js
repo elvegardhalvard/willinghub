@@ -1,8 +1,8 @@
 const dialog = document.getElementById("batteryForecastDialog");
 const button = document.getElementById("batteryForecastButton");
 const form = document.getElementById("batteryForecastOptions");
-const limit = form.elements.limit;
-const scenario = form.elements.scenario;
+const limit = form?.elements.limit;
+const scenario = form?.elements.scenario;
 const result = document.getElementById("batteryForecastResult");
 const basis = document.getElementById("batteryForecastBasis");
 const number = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
@@ -74,6 +74,8 @@ async function refreshForecast() {
 }
 
 export function initBatteryForecast() {
+    if (!dialog || !button || !limit || !scenario || !result || !basis) return;
+
     try {
         const settings = JSON.parse(localStorage.getItem("willinghub.batteryForecast"));
         if (Number.isInteger(settings?.limit) && settings.limit >= 0 && settings.limit <= 100) {
