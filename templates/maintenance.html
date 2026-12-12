@@ -1,0 +1,83 @@
+{% macro norwegian_date(value) -%}
+    {{ value[8:10] }}.{{ value[5:7] }}.{{ value[:4] }}
+{%- endmacro %}
+
+{% macro item_form(item=None) %}
+<form class="maintenance-form">
+    <input type="hidden" name="action" value="{{ 'edit' if item else 'create' }}">
+    {% if item %}<input type="hidden" name="item_id" value="{{ item.id }}">{% endif %}
+    <label>Navn <input name="title" maxlength="120" required value="{{ item.title if item else '' }}"></label>
+    <label>Kategori
+        <select name="category">
+            <option value="periodic" {% if item and item.category == 'periodic' %}selected{% endif %}>Periodisk vedlikehold</option>
+            <option value="replacement" {% if item and item.category == 'replacement' %}selected{% endif %}>Utskiftninger</option>
+        </select>
+    </label>
+    {% if not item %}
+    <label>Sist utført eller byttet <input type="date" name="done_on" max="{{ today }}"></label>
+    {% endif %}
+    <label data-next-date>Neste dato <input type="date" name="next_on" value="{{ item.next_on or '' if item else '' }}"></label>
+    <label data-periodic>Intervall i måneder (valgfritt)
+        <input type="number" name="interval_months" min="1" max="120" value="{{ item.interval_months or '' if item else '' }}">
+    </label>
+    <label>Notat <textarea name="notes" maxlength="2000" rows="2">{{ item.notes if item else '' }}</textarea></label>
+    <button class="mode-button" type="submit">{{ 'Lagre endringer' if item else 'Legg til' }}</button>
+</form>
+{% endmacro %}
+
+<details class="card">
+    <summary>Legg til oppgave eller del</summary>
+    {{ item_form() }}
+</details>
+{% for category, heading in [('periodic', 'Periodisk vedlikehold'), ('replacement', 'Utskiftninger')] %}
+<section class="card">
+    <h2>{{ heading }}</h2>
+    {% for item in items if item.category == category %}
+        {% set entries = history.get(item.id, []) %}
+        <article class="maintenance-item">
+            <h3>{{ item.title }}</h3>
+            <p>{{ 'Sist utført' if category == 'periodic' else 'Sist byttet' }}
+                {% if entries %}<time datetime="{{ entries[0].done_on }}">{{ norwegian_date(entries[0].done_on) }}</time>{% else %}–{% endif %}
+            </p>
+            <p>{{ 'Neste gang' if category == 'periodic' else 'Vurderes byttet' }}
+                {% if item.next_on %}
+                    <time datetime="{{ item.next_on }}">{{ norwegian_date(item.next_on) }}</time>
+                    {% if item.next_on < today %}<strong> · Dato passert</strong>{% endif %}
+                {% else %}–{% endif %}
+            </p>
+            {% if item.notes %}<p class="maintenance-note">{{ item.notes }}</p>{% endif %}
+            <details>
+                <summary>{{ 'Registrer utført' if category == 'periodic' else 'Registrer bytte' }}</summary>
+                <form class="maintenance-form">
+                    <input type="hidden" name="action" value="log">
+                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                    <label>Dato <input type="date" name="done_on" required value="{{ today }}" max="{{ today }}"></label>
+                    <label>{{ 'Neste gang' if category == 'periodic' else 'Vurderes byttet' }}
+                        <input type="date" name="next_on">
+                    </label>
+                    {% if item.interval_months %}
+                    <p class="system-note">Lar du neste dato stå tom, brukes intervallet på {{ item.interval_months }} måneder.</p>
+                    {% endif %}
+                    <label>Notat <textarea name="notes" maxlength="2000" rows="2"></textarea></label>
+                    <button class="mode-button" type="submit">Lagre i loggen</button>
+                </form>
+            </details>
+            <details><summary>Rediger</summary>{{ item_form(item) }}</details>
+            {% if entries %}
+            <details>
+                <summary>Historikk ({{ entries | length }})</summary>
+                <ul>
+                    {% for entry in entries %}
+                    <li><time datetime="{{ entry.done_on }}">{{ norwegian_date(entry.done_on) }}</time>
+                        {% if entry.notes %}<div class="maintenance-note">{{ entry.notes }}</div>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% endif %}
+        </article>
+    {% else %}
+        <p class="system-note">Ingen oppføringer ennå.</p>
+    {% endfor %}
+</section>
+{% endfor %}

@@ -7,6 +7,7 @@
     <meta name="color-scheme" content="dark">
     <title>Willing Hub</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/maintenance.css">
 </head>
 <body>
     <main class="app-shell">
@@ -108,6 +109,9 @@
                 </button>
                 <button class="menu-tile" type="button" data-view="ais-view">
                     <span class="tile-icon" aria-hidden="true">◎</span><span>AIS</span><small>Fartøy rundt båten</small>
+                </button>
+                <button class="menu-tile" type="button" data-view="maintenance-view">
+                    <span class="tile-icon" aria-hidden="true">☑</span><span>Vedlikehold</span><small>Oppgaver og båtlogg</small>
                 </button>
             </nav>
             <div class="menu-order-controls">
@@ -480,6 +484,11 @@
             </section>
         </section>
 
+        <section id="maintenance-view" class="app-view" data-title="Vedlikehold">
+            <h1>Vedlikehold</h1>
+            <p id="maintenanceStatus" class="system-note" role="status" tabindex="-1"></p>
+            <div id="maintenanceContent"></div>
+        </section>
     </main>
 
     <footer><span>Willing Hub</span><span>lokalt båtnettverk</span></footer>
@@ -492,3 +501,4 @@
     <script type="module" src="/static/app.js"></script>
 </body>
 </html>
+

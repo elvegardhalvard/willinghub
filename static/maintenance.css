@@ -1,0 +1,56 @@
+#maintenanceContent {
+    display: grid;
+    gap: 1rem;
+}
+
+#maintenanceStatus:empty {
+    display: none;
+}
+
+#maintenanceContent summary {
+    cursor: pointer;
+    padding-block: .45rem;
+}
+
+.maintenance-item {
+    border-top: 1px solid rgb(255 255 255 / 15%);
+    padding-block: .8rem;
+}
+
+.maintenance-item h3,
+.maintenance-item p {
+    margin-block: .25rem;
+}
+
+.maintenance-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.maintenance-form {
+    display: grid;
+    gap: .75rem;
+    max-width: 32rem;
+    padding-block: .75rem;
+}
+
+.maintenance-form label {
+    display: block;
+}
+
+.maintenance-form label[hidden] {
+    display: none;
+}
+
+.maintenance-form :is(input:not([type="hidden"]), select, textarea) {
+    display: block;
+    width: 100%;
+    margin-top: .3rem;
+    padding: .55rem;
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: .45rem;
+    background: #06141f;
+    color: inherit;
+    font: inherit;
+    box-sizing: border-box;
+}
