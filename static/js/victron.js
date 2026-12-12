@@ -1,3 +1,4 @@
+import { initBatteryForecast } from "./battery-forecast.js";
 // static/js/victron.js
 
 
@@ -281,6 +282,7 @@ export async function updateSolarHistory(
 
 
 export function startVictronUpdates() {
+    initBatteryForecast();
 
     // Liveverdier hvert sekund
     setInterval(
