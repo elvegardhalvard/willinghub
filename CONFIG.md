@@ -123,3 +123,22 @@ journalctl -u willinghub-notifications.service -n 20 --no-pager
 Batterivarselet bruker ferske SmartShunt-målinger. Med standardgrensen kommer det én melding ved 30 % eller lavere, og én når nivået er tilbake på minst 35 %. Oppsummeringen sendes etter kl. 08 norsk tid. Den viser energi levert fra batteriet, netto inn eller ut av batteriet og solproduksjon for foregående kalenderdøgn, med måledekning. SmartShunt alene måler ikke alt forbruk som dekkes direkte av en ladekilde. Eldre historikk uten ferskhetsmarkering regnes ikke med.
 
 Temperaturvarslet trenger en lokal kilde som returnerer JSON med `temperature_c` og `fresh`. Legg til `"temperature_url": "http://ADRESSE/sti"` og eventuelt `"temperature_limit": 5` i samme JSON-fil når en slik kilde er tilgjengelig. Sett bare `fresh` til `true` for en gyldig, nylig måling. Varslet sendes ved grensen og oppheves når temperaturen har steget to grader over den. Willing Hub har foreløpig ingen tilkoblet temperaturkilde.
+
+## Ankeralarm via Pi-ens AUX-utgang
+
+Koble Pi-ens 3,5 mm-utgang til bilstereoens AUX-inngang. Sett stereoen på
+AUX og velg alarmvolum. Installer `alsa-utils` på Pi-en. Willing Hub bruker
+`plughw:CARD=Headphones,DEV=0` som standard. Bruk `aplay -l` for å finne
+kortnavnet. Ved behov setter du `ANCHOR_AUDIO_DEVICE` i miljøet for
+`willinghub.service`. Tjenestebrukeren må ha tilgang til lydkortet.
+
+For overvåking må Pi-en få egen båtposisjon fra en GPS-kilde konfigurert i
+`gpsd` på `127.0.0.1:2947`, for eksempel Garmin med NMEA 0183 via
+RS422-adapter. Sjekk at `gpspipe -w` viser TPV-meldinger med `lat`, `lon`
+og `mode` 2 eller 3. Alarmen bruker siste gyldige posisjon i opptil 10
+sekunder. Ved GPS-bortfall under overvåking spilles også alarmlyd.
+
+Åpne Ankeralarm og trykk **Test alarmlyd**. Prøv deretter overvåkingen
+med en kontrollert overskridelse av radiusen og lukket nettleser.
+Alarmen gjentas til du trykker **Stans overvåking**. Ankerposisjon og
+radius lagres i SQLite og overvåkingen fortsetter ved omstart.

@@ -242,30 +242,19 @@
             <section class="card anchor-card">
                 <div class="anchor-actions">
                     <button id="anchorSet" class="light-tile anchor-action" type="button" disabled>Sett posisjon</button>
-                    <button id="anchorOptions" class="light-tile anchor-action" type="button" aria-haspopup="dialog">Velg varsling</button>
+                    <button id="anchorTest" class="light-tile anchor-action" type="button" disabled>Test alarmlyd</button>
                 </div>
-                <label id="anchorRadiusRow" class="slider-row" for="anchorRadius" hidden>
+                <label id="anchorRadiusRow" class="slider-row" for="anchorRadius">
                     <span><strong>Radius</strong><output id="anchorRadiusValue" for="anchorRadius">35 m</output></span>
                     <input id="anchorRadius" type="range" min="5" max="100" value="35">
                 </label>
-                <div class="anchor-map-frame">
+                <button id="anchorCancel" class="mode-button" type="button" hidden>Avbryt</button>
+                <div class="anchor-map-frame" hidden>
                     <div id="anchorMap" aria-label="Kart for ankeralarm"></div>
                     <div id="anchorPin" aria-hidden="true" hidden></div>
                 </div>
-                <p id="anchorStatus" class="anchor-status" role="status">Laster kart …</p>
-                <dialog id="anchorOptionsDialog" aria-labelledby="anchorOptionsTitle">
-                    <form method="dialog">
-                        <h2 id="anchorOptionsTitle">Velg varsling</h2>
-                        <fieldset class="anchor-alert-options">
-                            <legend class="metric-label">Varslingstype</legend>
-                            <label><input id="anchorFlash" type="checkbox"> Blinkende lys i båten</label>
-                            <label><input id="anchorAudio" type="checkbox"> Lyd fra mobil</label>
-                            <label><input id="anchorSpeaker" type="checkbox"> Lyd fra høyttaler</label>
-                        </fieldset>
-                        <p class="system-note">Båtlys og høyttaler venter på tilkobling.</p>
-                        <button class="mode-button" type="submit">Ferdig</button>
-                    </form>
-                </dialog>
+                <p id="anchorStatus" class="anchor-status" role="status">Henter alarmstatus …</p>
+                <p id="anchorFeedback" class="system-note" role="status"></p>
             </section>
         </section>
 

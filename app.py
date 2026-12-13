@@ -1,5 +1,6 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
+from anchor_alarm import init_anchor_alarm
 from maintenance import init_maintenance
 from battery_forecast import battery_forecast
 import os
@@ -13,6 +14,7 @@ import time
 
 app = Flask(__name__)
 init_maintenance(app, history.db_path)
+anchor_alarm = init_anchor_alarm(app, history.db_path)
 blue_smart_reading = None
 blue_smart_energy = None
 
@@ -181,6 +183,8 @@ if __name__ == "__main__":
                 target=victron_ble_worker, args=(address, key, update), daemon=True
             ).start()
 
+    threading.Thread(target=anchor_alarm.gps_worker, daemon=True).start()
+    threading.Thread(target=anchor_alarm.monitor_worker, args=(app.logger,), daemon=True).start()
     threading.Thread(target=history_worker, daemon=True).start()
 
     app.run(

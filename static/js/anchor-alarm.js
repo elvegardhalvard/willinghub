@@ -1,7 +1,5 @@
 const LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
-const DEMO_POSITION = [59.9003, 10.6809];
-let map;
-let loading;
+let initialized = false;
 
 function loadLeaflet() {
     const stylesheet = document.createElement("link");
@@ -23,145 +21,155 @@ function loadLeaflet() {
 }
 
 export function showAnchorAlarm() {
-    if (map) {
-        map.invalidateSize();
-        return;
-    }
-    if (loading) return;
-    const status = document.getElementById("anchorStatus");
-    status.textContent = "Laster kart …";
-    loading = loadLeaflet()
-        .then(initAnchorMap)
-        .catch(() => {
-            status.textContent = "Kunne ikke laste kartet. Sjekk internett og åpne siden på nytt.";
-        })
-        .finally(() => { loading = null; });
-}
-
-function initAnchorMap(L) {
-    const setButton = document.getElementById("anchorSet");
-    const options = document.getElementById("anchorOptions");
-    const dialog = document.getElementById("anchorOptionsDialog");
-    const radiusRow = document.getElementById("anchorRadiusRow");
-    const homeCard = document.getElementById("anchorHomeCard");
-    const homeStatus = document.getElementById("anchorHomeStatus");
-    const pin = document.getElementById("anchorPin");
+    if (initialized) return;
+    initialized = true;
+    const set = document.getElementById("anchorSet");
+    const test = document.getElementById("anchorTest");
     const radius = document.getElementById("anchorRadius");
     const radiusValue = document.getElementById("anchorRadiusValue");
     const status = document.getElementById("anchorStatus");
-    const sound = document.getElementById("anchorAudio");
-
-    map = L.map("anchorMap").setView(DEMO_POSITION, 17);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-    const boat = L.circleMarker(DEMO_POSITION, { radius: 7, color: "#fff", fillColor: "#168be5", fillOpacity: 1 })
-        .addTo(map).bindTooltip("Simulert båtposisjon");
-    let circle;
+    const feedback = document.getElementById("anchorFeedback");
+    const home = document.getElementById("anchorHomeCard");
+    const homeStatus = document.getElementById("anchorHomeStatus");
+    const frame = document.getElementById("anchorMap").parentElement;
+    const pin = document.getElementById("anchorPin");
+    let state;
+    let busy = false;
+    let revision = 0;
     let choosing = false;
-    let outside = false;
-    let preview;
-    let confirmedRadius = Number(radius.value);
-    let audio;
+    let map, L, boat, circle, preview, cancel;
 
-    function unlockAudio() {
-        if (!sound.checked || !window.AudioContext) return;
-        audio ??= new AudioContext();
-        return audio.resume().catch(() => {});
-    }
-
-    function playAlarm() {
-        if (!sound.checked || audio?.state !== "running") return;
-        const start = audio.currentTime;
-        for (const offset of [0, 0.35, 0.70]) {
-            const tone = audio.createOscillator();
-            const gain = audio.createGain();
-            tone.frequency.value = 880;
-            gain.gain.setValueAtTime(0.10, start + offset);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.22);
-            tone.connect(gain).connect(audio.destination);
-            tone.start(start + offset);
-            tone.stop(start + offset + 0.23);
+    function render() {
+        const anchor = state?.anchor;
+        const position = state?.position;
+        set.disabled = busy || !(anchor || position);
+        set.textContent = anchor ? "Stans overvåking" : choosing ? "Sett" : "Sett posisjon";
+        test.disabled = busy;
+        radius.disabled = Boolean(anchor) || busy;
+        if (anchor) radius.value = anchor[2];
+        radiusValue.value = radius.value + " m";
+        home.classList.toggle("is-monitoring", Boolean(anchor));
+        homeStatus.hidden = !anchor;
+        homeStatus.textContent = state?.alarm ? "Alarm" : "Aktiv";
+        status.classList.toggle("is-outside", Boolean(state?.alarm));
+        status.textContent = state?.alarm === "outside" ? "Alarm: Båten har vært utenfor radiusen."
+            : state?.alarm === "gps_lost" ? "Alarm: GPS-posisjonen er tapt."
+            : anchor ? (state.distance == null ? "Venter på GPS-posisjon." : Math.round(state.distance) + " m fra ankeret")
+            : choosing ? "Flytt kartet til ankerposisjonen og trykk Sett."
+            : position ? "GPS-posisjon mottatt." : "Venter på GPS fra Pi-en.";
+        if (state?.audio_error) status.textContent += " Pi-en kunne ikke spille av lyd.";
+        if (!map) return;
+        frame.hidden = !(position || anchor);
+        if (!frame.hidden) map.invalidateSize();
+        if (position && !boat) {
+            map.setView(anchor || position, 17);
+            boat = L.circleMarker(position, { radius: 7 }).bindTooltip("Båtposisjon");
         }
-    }
-
-    function updateAlarm() {
-        const distance = circle ? map.distance(circle.getLatLng(), boat.getLatLng()) : 0;
-        const alarm = Boolean(circle && distance > Number(radius.value));
-        if (alarm && !outside) playAlarm();
-        outside = alarm;
-        status.classList.toggle("is-outside", alarm);
-        circle?.setStyle({ color: alarm ? "#e65b45" : "#1a9cd9" });
-        homeCard.classList.toggle("is-monitoring", Boolean(circle));
-        homeStatus.hidden = !circle;
-        status.textContent = choosing ? "Dra kartet til pekeren ligger over ankeret, og trykk Sett."
-            : alarm ? `Utenfor radius · ${Math.round(distance)} m fra ankeret (simulert posisjon)`
-            : circle ? `Innenfor radius · ${Math.round(distance)} m fra ankeret (simulert posisjon)`
-            : "Sett ankerposisjonen for å prøve alarmen.";
-    }
-
-    function setChoosing(active) {
-        choosing = active;
-        pin.hidden = !active;
-        radiusRow.hidden = !active;
-        options.textContent = active ? "Avbryt" : "Velg varsling";
-        if (active) options.removeAttribute("aria-haspopup");
-        else options.setAttribute("aria-haspopup", "dialog");
-        if (active) {
-            preview = L.circle(map.getCenter(), {
-                radius: Number(radius.value), color: "#72d2ad", dashArray: "6 6",
-                fillOpacity: 0.1, interactive: false
-            }).addTo(map);
-        } else if (preview) {
-            preview.remove();
-            preview = null;
-        }
-        setButton.textContent = active ? "Sett" : circle ? "Stans overvåking" : "Sett posisjon";
-        setButton.classList.toggle("is-setting", active);
-    }
-
-    map.on("move", () => preview?.setLatLng(map.getCenter()));
-
-    setButton.addEventListener("click", async () => {
-        if (circle) {
-            circle.remove();
-            circle = null;
-            setChoosing(false);
-            updateAlarm();
-            return;
-        }
-        if (!choosing) {
-            map.setView(boat.getLatLng(), Math.max(map.getZoom(), 17), { animate: false });
-            setChoosing(true);
+        if (position) boat.setLatLng(position).addTo(map);
+        else boat?.remove();
+        if (anchor) {
+            circle ??= L.circle(anchor, { fillOpacity: 0.15 }).addTo(map);
+            circle.setLatLng(anchor).setRadius(anchor[2])
+                .setStyle({ color: state.alarm ? "#e65b45" : "#1a9cd9" });
         } else {
-            const center = map.getCenter();
-            confirmedRadius = Number(radius.value);
-            circle = L.circle(center, { radius: confirmedRadius, fillOpacity: 0.15 }).addTo(map);
-            outside = false;
-            setChoosing(false);
-            await unlockAudio();
+            circle?.remove();
+            circle = null;
         }
-        updateAlarm();
-    });
-    options.addEventListener("click", () => {
-        if (!choosing) {
-            dialog.showModal();
+    }
+
+    async function refresh() {
+        const current = revision;
+        try {
+            const response = await fetch("/api/anchor-alarm", { cache: "no-store" });
+            if (!response.ok) throw new Error();
+            const next = await response.json();
+            if (current === revision && !busy) {
+                state = next;
+                render();
+            }
+        } catch {
+            if (current === revision && !busy) {
+                set.disabled = test.disabled = true;
+                status.textContent = "Mistet kontakten med Pi-en.";
+            }
+        }
+    }
+
+    async function action(payload) {
+        busy = true;
+        revision++;
+        feedback.textContent = "";
+        render();
+        try {
+            const response = await fetch("/api/anchor-alarm", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Kunne ikke oppdatere ankeralarmen.");
+            state = result;
+            if (payload.action === "test") feedback.textContent = "Lydtest startet på Pi-en.";
+            return true;
+        } catch (error) {
+            feedback.textContent = error.message;
+            return false;
+        } finally {
+            busy = false;
+            render();
+        }
+    }
+
+    function stopChoosing() {
+        choosing = false;
+        pin.hidden = true;
+        cancel.hidden = true;
+        preview?.remove();
+        preview = null;
+        render();
+    }
+
+    set.addEventListener("click", async () => {
+        if (state?.anchor) {
+            await action({ action: "stop" });
             return;
         }
-        radius.value = confirmedRadius;
-        radiusValue.value = `${radius.value} m`;
-        setChoosing(false);
-        updateAlarm();
+        if (!state?.position) return;
+        if (map && !choosing) {
+            choosing = true;
+            pin.hidden = false;
+            cancel.hidden = false;
+            map.setView(state.position, 17);
+            preview = L.circle(map.getCenter(), {
+                radius: Number(radius.value), dashArray: "6 6", interactive: false
+            }).addTo(map);
+            render();
+            return;
+        }
+        const point = choosing ? map.getCenter() : { lat: state.position[0], lng: state.position[1] };
+        if (await action({ action: "arm", lat: point.lat, lon: point.lng, radius: Number(radius.value) })) {
+            stopChoosing();
+        }
     });
+    test.addEventListener("click", () => action({ action: "test" }));
     radius.addEventListener("input", () => {
-        radiusValue.value = `${radius.value} m`;
+        radiusValue.value = radius.value + " m";
         preview?.setRadius(Number(radius.value));
     });
-    sound.addEventListener("change", async () => {
-        await unlockAudio();
-        if (outside) playAlarm();
-    });
-    setButton.disabled = false;
-    updateAlarm();
+    cancel = document.getElementById("anchorCancel");
+    cancel.addEventListener("click", stopChoosing);
+    document.getElementById("anchor-view").addEventListener("transitionend", () => map?.invalidateSize());
+    setInterval(refresh, 2000);
+    refresh();
+
+    loadLeaflet().then(leaflet => {
+        L = leaflet;
+        map = L.map("anchorMap").setView(state?.anchor || state?.position || [0, 0], 17);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        map.on("move", () => preview?.setLatLng(map.getCenter()));
+        render();
+    }).catch(() => {});
 }
