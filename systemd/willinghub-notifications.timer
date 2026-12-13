@@ -1,0 +1,10 @@
+[Unit]
+Description=Sjekk målevarsler for Willing Hub hvert andre minutt
+
+[Timer]
+OnActiveSec=20s
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
