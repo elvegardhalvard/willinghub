@@ -1,0 +1,10 @@
+[Unit]
+Description=Send livstegn når Willing Hub svarer lokalt
+After=network.target willinghub.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+LoadCredential=healthchecks.conf:/etc/willinghub-healthchecks.conf
+ExecStartPre=/usr/bin/curl --disable --noproxy "*" --fail --silent --show-error --max-time 5 --output /dev/null http://127.0.0.1:5000/api/victron
+ExecStart=/usr/bin/curl --disable --config %d/healthchecks.conf --proto =https --fail --silent --show-error --max-time 10 --output /dev/null

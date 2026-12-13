@@ -63,3 +63,63 @@ Kjør `sudo systemctl restart willinghub.service` etter at konfigurasjonen er p�
 Sjekk målingene med `curl -fsS http://127.0.0.1:5000/api/victron`.
 Energihistorikken starter ved installasjon og lagres i `data/willing.db`.
 Den viser energi levert fra Blue Smart-utgang 1.
+
+## Pushvarsler i Discord
+
+Opprett en privat tekstkanal, for eksempel `#willing-hub-varsler`, og gi bare ønskede medlemmer tilgang. Opprett to [webhooker i kanalen](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks), én for Pi-en og én for Healthchecks.io. Hold adressene utenfor Git. På mobilen velger du [Alle meldinger for kanalen](https://support.discord.com/hc/en-us/articles/215253258-Notifications-Settings-101).
+
+### Varsel hvis Willing Hub blir borte
+
+1. Opprett en sjekk kalt «Willing Hub» i [Healthchecks.io](https://healthchecks.io/). Bruk **Period** på 2 minutter og **Grace Time** på 8 minutter.
+2. Opprett en Webhook-integrasjon og koble den til sjekken. Bruk Healthchecks-webhookens Discord-adresse for både ned- og oppvarselet, metoden POST og headeren `Content-Type: application/json`. Bruk disse meldingene som JSON-body for de respektive hendelsene:
+
+```json
+{"content":"Willing Hub er utilgjengelig. Siste livstegn kom for omtrent 10 minutter siden.","allowed_mentions":{"parse":[]}}
+```
+
+```json
+{"content":"Willing Hub er tilgjengelig igjen.","allowed_mentions":{"parse":[]}}
+```
+
+3. Opprett en lokal curl-konfigurasjon på Pi-en ved første oppsett med `sudo install -m 600 /dev/null /etc/willinghub-healthchecks.conf`. Åpne den med `sudoedit /etc/willinghub-healthchecks.conf` og legg inn sjekkens Ping URL fra Healthchecks.io:
+
+```ini
+url = "https://hc-ping.com/DIN-PING-ID"
+```
+
+4. Installer og start timeren fra repoet på Pi-en:
+
+```bash
+sudo install -m 644 systemd/willinghub-heartbeat.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now willinghub-heartbeat.timer
+sudo systemctl start willinghub-heartbeat.service
+```
+
+Sjekk at Ping-loggen oppdateres. For å teste begge varslene kan du stoppe timeren med `sudo systemctl stop willinghub-heartbeat.timer`, vente på varslet og starte den igjen med `sudo systemctl start willinghub-heartbeat.timer`. Timeren sjekker Willing Hub lokalt, så en feil kun i Tailscale kan passere sjekken.
+
+### Batteri, dagsoppsummering og temperatur
+
+1. Opprett konfigurasjonsfila på Pi-en ved første oppsett med `sudo install -m 600 /dev/null /etc/willinghub-discord.json`. Kjør `sudoedit /etc/willinghub-discord.json` og fyll inn Discord-webhooken for Pi-en:
+
+```json
+{
+  "discord_webhook": "https://discord.com/api/webhooks/DIN-ID/DITT-TOKEN",
+  "battery_limit": 30,
+  "summary_hour": 8
+}
+```
+
+2. Installer og start timeren fra repoet på Pi-en:
+
+```bash
+sudo install -m 644 systemd/willinghub-notifications.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now willinghub-notifications.timer
+sudo systemctl start willinghub-notifications.service
+journalctl -u willinghub-notifications.service -n 20 --no-pager
+```
+
+Batterivarselet bruker ferske SmartShunt-målinger. Med standardgrensen kommer det én melding ved 30 % eller lavere, og én når nivået er tilbake på minst 35 %. Oppsummeringen sendes etter kl. 08 norsk tid. Den viser energi levert fra batteriet, netto inn eller ut av batteriet og solproduksjon for foregående kalenderdøgn, med måledekning. SmartShunt alene måler ikke alt forbruk som dekkes direkte av en ladekilde. Eldre historikk uten ferskhetsmarkering regnes ikke med.
+
+Temperaturvarslet trenger en lokal kilde som returnerer JSON med `temperature_c` og `fresh`. Legg til `"temperature_url": "http://ADRESSE/sti"` og eventuelt `"temperature_limit": 5` i samme JSON-fil når en slik kilde er tilgjengelig. Sett bare `fresh` til `true` for en gyldig, nylig måling. Varslet sendes ved grensen og oppheves når temperaturen har steget to grader over den. Willing Hub har foreløpig ingen tilkoblet temperaturkilde.

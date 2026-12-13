@@ -1,0 +1,11 @@
+[Unit]
+Description=Send målevarsler og energioppsummering for Willing Hub
+After=network.target willinghub.service
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/willinghub
+StateDirectory=willinghub-notifications
+LoadCredential=discord.json:/etc/willinghub-discord.json
+ExecStart=/usr/bin/python3 /home/pi/willinghub/willinghub_notifications.py
