@@ -281,6 +281,9 @@ export async function updateSolarHistory(
 
 
 export function startVictronUpdates() {
+    import("./battery-forecast.js")
+        .then(({ initBatteryForecast }) => initBatteryForecast())
+        .catch(error => console.error("Kunne ikke starte batteriprognosen:", error));
 
     // Liveverdier hvert sekund
     setInterval(

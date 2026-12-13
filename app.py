@@ -1,6 +1,7 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
 from maintenance import init_maintenance
+from battery_forecast import battery_forecast
 import os
 import sqlite3
 import subprocess
@@ -148,6 +149,11 @@ def victron_data():
     return jsonify(data)
 
 
+@app.get("/api/battery-forecast")
+def battery_forecast_data():
+    return jsonify(battery_forecast(history.db_path, victron.to_dict()["battery"]))
+
+
 @app.route("/api/history")
 def victron_history():
 
@@ -183,3 +189,4 @@ if __name__ == "__main__":
         debug=False,
         use_reloader=False
     )
+
