@@ -1,6 +1,7 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
 from maintenance import init_maintenance
+from improvements import init_improvements
 from battery_forecast import battery_forecast
 import os
 import sqlite3
@@ -13,6 +14,7 @@ import time
 
 app = Flask(__name__)
 init_maintenance(app, history.db_path)
+init_improvements(app, history.db_path)
 blue_smart_reading = None
 blue_smart_energy = None
 
