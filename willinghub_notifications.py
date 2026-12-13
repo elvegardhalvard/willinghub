@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime, time, timedelta
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -17,11 +18,18 @@ SAMPLE_SECONDS = 30
 
 
 def read_json(url, payload=None):
-    request = Request(url, payload, {"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if payload is not None:
+        headers["User-Agent"] = "WillingHub/1.0"
+    request = Request(url, payload, headers)
     try:
         with urlopen(request, timeout=8) as response:
             body = response.read()
             return json.loads(body) if body else None
+    except HTTPError as error:
+        status = error.code
+        error.close()
+        raise RuntimeError(f"HTTP-forespørselen feilet (HTTP {status})") from None
     except (OSError, ValueError) as error:
         # Discord embeds the credential in the request URL.
         raise RuntimeError(f"HTTP-forespørselen feilet ({type(error).__name__})") from None
