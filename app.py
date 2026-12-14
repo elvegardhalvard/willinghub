@@ -141,6 +141,32 @@ def index():
     )
 
 
+@app.get("/api/backup-status")
+def public_backup_status():
+    def systemctl(*args):
+        return subprocess.run(["/usr/bin/systemctl", *args], capture_output=True,
+                              text=True, timeout=4).stdout.strip()
+    try:
+        folder = Path("/var/lib/willinghub-backup-public")
+        data = {}
+        for filename in ("status.json", "settings.json"):
+            path = folder / filename
+            if path.exists():
+                data.update(json.loads(path.read_text()))
+        data = {k: v for k, v in data.items() if k in (
+            "timestamp", "bytes", "names", "usage_month", "usage", "outcome",
+            "monthly_mb", "upload_mb", "bandwidth_kbs", "weekly_count", "monthly_count")}
+        data["timer"] = systemctl("is-enabled", "willinghub-backup.timer")
+        data["next"] = systemctl("show", "-p", "NextElapseUSecRealtime", "--value", "willinghub-backup.timer")
+        data["running"] = any(systemctl("is-active", unit) in ("active", "activating")
+                              for unit in ("willinghub-backup.service", "willinghub-backup-manual.service"))
+        response = jsonify(data)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return jsonify(error="Backup status unavailable"), 503
+
+
 @app.route("/api/victron")
 def victron_data():
 
