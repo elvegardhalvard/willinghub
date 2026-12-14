@@ -37,6 +37,10 @@ export function initConfig() {
             el("backupSize").textContent = data.bytes == null ? "–" : (data.bytes / 1e6).toFixed(2) + " MB";
             const usage = data.usage_month === new Date().toISOString().slice(0,7) ? (data.usage || 0) / 1e6 : 0;
             el("backupUsage").textContent = usage.toFixed(2) + " / " + (data.monthly_mb || 500) + " MB";
+            el("backupCounts").textContent = "Ukentlige: " + (data.weekly_count || 0) + "/4 · Månedlige: " + (data.monthly_count || 0) + "/6";
+            el("backupBandwidth").value = data.bandwidth_kbs || 256;
+            el("backupLimit").value = data.upload_mb || 100;
+            el("backupMonthly").value = data.monthly_mb || 500;
             el("backupProgress").max = data.monthly_mb || 500;
             el("backupProgress").value = usage;
             el("backupList").replaceChildren(...(data.names || []).map(name => {
@@ -51,6 +55,15 @@ export function initConfig() {
             await refreshBackup();
         } catch { el("backupMessage").textContent = "Kommando ikke bekreftet."; }
     }
+    el("backupSettings").addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            await request("backup-settings", {bandwidth_kbs: Number(el("backupBandwidth").value),
+                upload_mb: Number(el("backupLimit").value), monthly_mb: Number(el("backupMonthly").value)});
+            await refreshBackup();
+            el("backupMessage").textContent = "Innstillinger lagret for neste backup.";
+        } catch { el("backupMessage").textContent = "Kunne ikke lagre innstillinger."; }
+    });
     el("backupPause").addEventListener("click", () => backupAction(paused ? "backup-resume" : "backup-pause"));
     el("backupNow").addEventListener("click", () => backupAction("backup-now"));
     el("backupRefresh").addEventListener("click", refreshBackup);
