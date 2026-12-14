@@ -26,11 +26,14 @@ export function initConfig() {
     let paused = false;
     async function refreshBackup() {
         try {
-            const data = await request("backup-status", {});
+            const response = await fetch("/api/backup-status", {cache: "no-store"});
+            if (!response.ok) throw new Error("Status unavailable");
+            const data = await response.json();
             paused = data.timer !== "enabled";
             el("backupStatus").textContent = data.running ? "Kjører" : paused ? "Pauset / ikke aktivert" : "Aktiv";
             el("backupPause").textContent = paused ? "Gjenoppta automatikk" : "Pause automatikk";
             el("backupNow").disabled = !!data.running;
+            el("backupLock").hidden = !!password;
             el("backupMessage").textContent = ({failed: "Siste forsøk mislyktes.", offline: "Siste forsøk hoppet over: nett utilgjengelig.", success: "Siste backup verifisert."})[data.outcome] || "";
             el("backupLast").textContent = data.timestamp ? new Date(data.timestamp).toLocaleString("nb-NO") : "–";
             el("backupNext").textContent = paused ? "–" : data.next || "–";
@@ -49,6 +52,7 @@ export function initConfig() {
         } catch { el("backupMessage").textContent = "Kunne ikke hente backupstatus."; }
     }
     async function backupAction(action) {
+        if (!password) { el("backupMessage").textContent = "Lås opp administrasjon først."; input.focus(); return; }
         try {
             await request("action", {action});
             el("backupMessage").textContent = "Kommando mottatt.";
@@ -57,17 +61,22 @@ export function initConfig() {
     }
     el("backupSettings").addEventListener("submit", async event => {
         event.preventDefault();
+        const feedback = el("backupSettingsMessage");
+        if (!password) { feedback.textContent = "Lås opp administrasjon først."; input.focus(); return; }
+        if (!el("backupSettings").checkValidity()) { feedback.textContent = "Alle verdier må være hele tall mellom 1 og 10000."; return; }
+        feedback.textContent = "Lagrer …";
         try {
             await request("backup-settings", {bandwidth_kbs: Number(el("backupBandwidth").value),
                 upload_mb: Number(el("backupLimit").value), monthly_mb: Number(el("backupMonthly").value)});
             await refreshBackup();
-            el("backupMessage").textContent = "Innstillinger lagret for neste backup.";
-        } catch { el("backupMessage").textContent = "Kunne ikke lagre innstillinger."; }
+            feedback.textContent = "Innstillinger lagret for neste backup.";
+        } catch { feedback.textContent = "Kunne ikke lagre innstillinger. Kontroller admin-tjenesten og sudo-rettighetene."; }
     });
     el("backupPause").addEventListener("click", () => backupAction(paused ? "backup-resume" : "backup-pause"));
     el("backupNow").addEventListener("click", () => backupAction("backup-now"));
     el("backupRefresh").addEventListener("click", refreshBackup);
 
+    refreshBackup();
     auth.addEventListener("submit", async event => {
         event.preventDefault();
         password = input.value;
@@ -78,12 +87,12 @@ export function initConfig() {
             document.getElementById("configService").textContent = status.service;
             document.getElementById("configVersion").textContent = status.version;
             actions.hidden = false;
-            backupCard.hidden = false;
+
             await refreshBackup();
             message.textContent = "Administrasjon er låst opp for denne siden.";
         } catch {
             actions.hidden = true;
-            backupCard.hidden = true;
+            el("backupLock").hidden = false;
             password = undefined;
             message.textContent = "Kunne ikke låse opp. Sjekk passordet og privat Tailscale Serve-tilgang.";
         }
