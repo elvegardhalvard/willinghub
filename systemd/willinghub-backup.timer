@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly Willing Hub backup
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00 Europe/Oslo
+Persistent=false
+Unit=willinghub-backup.service
+
+[Install]
+WantedBy=timers.target
