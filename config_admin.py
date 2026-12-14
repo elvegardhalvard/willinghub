@@ -10,6 +10,9 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024
 ROOT = Path(__file__).resolve().parent
 COMMANDS = {
+    "backup-now": ("/usr/bin/systemctl", "--no-block", "start", "willinghub-backup-manual.service"),
+    "backup-pause": ("/usr/bin/systemctl", "disable", "--now", "willinghub-backup.timer"),
+    "backup-resume": ("/usr/bin/systemctl", "enable", "--now", "willinghub-backup.timer"),
     "restart-hub": ("/usr/bin/systemctl", "--no-block", "restart", "willinghub.service"),
     "reboot": ("/usr/bin/systemctl", "--no-block", "reboot"),
     "poweroff": ("/usr/bin/systemctl", "--no-block", "poweroff"),
@@ -55,6 +58,25 @@ def status():
     except (OSError, subprocess.TimeoutExpired):
         return jsonify(error="Status unavailable"), 503
     return jsonify(service=service or "Ukjent", version=version or "Ukjent")
+
+
+@app.post("/backup-status")
+@app.post("/admin/backup-status")
+def backup_status():
+    import json
+    def systemctl(*args):
+        return subprocess.run(["/usr/bin/systemctl", *args], capture_output=True,
+                              text=True, timeout=4).stdout.strip()
+    try:
+        state = Path("/var/lib/willinghub-backup-public/status.json")
+        data = json.loads(state.read_text()) if state.exists() else {}
+        data["timer"] = systemctl("is-enabled", "willinghub-backup.timer")
+        data["next"] = systemctl("show", "-p", "NextElapseUSecRealtime", "--value", "willinghub-backup.timer")
+        data["running"] = any(systemctl("is-active", unit) in ("active", "activating")
+                              for unit in ("willinghub-backup.service", "willinghub-backup-manual.service"))
+        return jsonify(data)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return jsonify(error="Backup status unavailable"), 503
 
 
 @app.post("/action")
