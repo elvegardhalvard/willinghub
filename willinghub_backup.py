@@ -9,6 +9,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import sqlite3
+import socket
 import subprocess
 import tarfile
 import tempfile
@@ -85,11 +86,19 @@ def save_json(path, value):
         os.fsync(f.fileno())
     os.replace(tmp, path)
 
+class Offline(Exception):
+    pass
+
 def main():
     os.umask(0o077)
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (STATE / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            with socket.create_connection(("www.googleapis.com", 443), timeout=10):
+                pass
+        except OSError:
+            raise Offline()
         rclone("lsf", REMOTE, "--max-depth", "1", stdout=subprocess.DEVNULL)
         now = dt.datetime.now(dt.timezone.utc)
         name = now.strftime("willinghub-%Y%m%dT%H%M%S%fZ.tar.gz")
@@ -170,6 +179,9 @@ if __name__ == "__main__":
     try:
         main()
         publish_status("success")
+    except Offline:
+        publish_status("offline")
+        print("Backup skipped: Google API network unavailable")
     except BlockingIOError:
         print("Backup already running")
     except Exception:
