@@ -59,7 +59,7 @@ def digest(path):
             h.update(chunk)
     return h.digest()
 
-def retention(names, now):
+def retention(names, now, counts=False):
     """Only consider our own successfully verified archive names."""
     weeks, months = {}, {}
     current_month = now.year * 12 + now.month
@@ -76,6 +76,8 @@ def retention(names, now):
         if 0 <= age < 6:
             months.setdefault((stamp.year, stamp.month), name)
     keep = set(list(weeks.values())[:4]) | set(months.values())
+    if counts:
+        return len(list(weeks.values())[:4]), len(months)
     return keep
 
 def rotate(now):
@@ -185,6 +187,7 @@ def publish_status(outcome):
     data.update(names=read("verified.json", []), usage_month=month,
                 usage=read("usage-" + month, 0), outcome=outcome,
                 monthly_mb=MONTH_LIMIT / 1000000, upload_mb=LIMIT / 1000000, bandwidth_kbs=BANDWIDTH)
+    data["weekly_count"], data["monthly_count"] = retention(data["names"], now.astimezone(ZoneInfo("Europe/Oslo")), counts=True)
     public = Path("/var/lib/willinghub-backup-public/status.json")
     save_json(public, data)
     public.chmod(0o644)
