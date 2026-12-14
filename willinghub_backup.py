@@ -5,6 +5,7 @@ import hashlib
 import os
 import re
 import json
+import urllib.request
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import sqlite3
@@ -138,5 +139,26 @@ def main():
             rotate(now.astimezone(ZoneInfo("Europe/Oslo")))
             print("Verified backup:", name, size, "bytes")
 
+def notify_failure():
+    try:
+        settings = json.loads(Path("/etc/willinghub-discord.json").read_text())
+        url = settings["discord_webhook"]
+        if not re.fullmatch(r"https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+", url):
+            return
+        request = urllib.request.Request(url, data=json.dumps({
+            "content": "Willing Hub: Sikkerhetskopiering mislyktes. Sjekk Config eller systemloggen."
+        }).encode(), headers={"Content-Type": "application/json", "User-Agent": "WillingHub/1.0"})
+        with urllib.request.urlopen(request, timeout=10):
+            pass
+    except Exception:
+        pass
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BlockingIOError:
+        print("Backup already running")
+    except Exception:
+        notify_failure()
+        raise SystemExit("Backup failed; previous verified backups retained where possible")
+
