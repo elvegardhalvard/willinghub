@@ -31,6 +31,7 @@ export function initConfig() {
             el("backupStatus").textContent = data.running ? "Kjører" : paused ? "Pauset / ikke aktivert" : "Aktiv";
             el("backupPause").textContent = paused ? "Gjenoppta automatikk" : "Pause automatikk";
             el("backupNow").disabled = !!data.running;
+            el("backupMessage").textContent = ({failed: "Siste forsøk mislyktes.", offline: "Siste forsøk hoppet over: nett utilgjengelig.", success: "Siste backup verifisert."})[data.outcome] || "";
             el("backupLast").textContent = data.timestamp ? new Date(data.timestamp).toLocaleString("nb-NO") : "–";
             el("backupNext").textContent = paused ? "–" : data.next || "–";
             el("backupSize").textContent = data.bytes == null ? "–" : (data.bytes / 1e6).toFixed(2) + " MB";
