@@ -1,0 +1,95 @@
+"""Backup engine, stage one. Run only from a trusted root-owned installation."""
+import datetime as dt
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import tarfile
+import tempfile
+
+DB = Path("/home/pi/willinghub/data/willing.db")
+STATE = Path("/var/lib/willinghub-backup")
+CONFIG = "/etc/willinghub-backup/rclone.conf"
+REMOTE = "gdrive-crypt:"
+LIMIT = 100_000_000
+MONTH_LIMIT = 500_000_000
+FILES = (
+    "/etc/willinghub-victron.env",
+    "/etc/willinghub-admin.env",
+    "/etc/willinghub-discord.json",
+    "/etc/willinghub-healthchecks.conf",
+)
+
+def rclone(*args, **kwargs):
+    return subprocess.run(
+        ["/usr/bin/rclone", "--config", CONFIG, "--bwlimit", "250k",
+         "--retries", "1", "--low-level-retries", "1",
+         "--contimeout", "15s", "--timeout", "60s", *args],
+        check=True, timeout=1800, **kwargs)
+
+def snapshot(target):
+    with sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True) as src:
+        with sqlite3.connect(target) as dst:
+            src.backup(dst, pages=128, sleep=0.1)
+            if dst.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise RuntimeError("SQLite integrity check failed")
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.digest()
+
+def main():
+    os.umask(0o077)
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (STATE / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        rclone("lsf", REMOTE, "--max-depth", "1", stdout=subprocess.DEVNULL)
+        now = dt.datetime.now(dt.timezone.utc)
+        name = now.strftime("willinghub-%Y%m%dT%H%M%S%fZ.tar.gz")
+        ledger = STATE / now.strftime("usage-%Y-%m")
+        used = int(ledger.read_text()) if ledger.exists() else 0
+        with tempfile.TemporaryDirectory(prefix="snapshot-", dir=STATE) as tmp:
+            work = Path(tmp)
+            snapshot(work / "willing.db")
+            archive = work / name
+            with tarfile.open(archive, "w:gz") as tar:
+                tar.add(work / "willing.db", arcname="data/willing.db")
+                for item in FILES:
+                    path = Path(item)
+                    if path.is_file() and not path.is_symlink():
+                        tar.add(path, arcname=item.lstrip("/"))
+            # Reserve conservatively for upload and full readback, including failed attempts.
+            size = archive.stat().st_size
+            reserve = 2 * (size + 65536)
+            if size + 65536 > LIMIT or used + reserve > MONTH_LIMIT:
+                raise RuntimeError("Backup data budget exceeded")
+            pending = ledger.with_suffix(".tmp")
+            with pending.open("w") as f:
+                f.write(str(used + reserve))
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(pending, ledger)
+            remote = REMOTE + name
+            try:
+                rclone("copyto", str(archive), remote, "--immutable",
+                       "--max-transfer", str(LIMIT), "--cutoff-mode", "hard")
+                received = work / "verified.tar.gz"
+                rclone("copyto", remote, str(received), "--max-transfer",
+                       str(LIMIT), "--cutoff-mode", "hard")
+                if digest(archive) != digest(received):
+                    raise RuntimeError("Remote verification failed")
+            except Exception:
+                try:
+                    rclone("deletefile", remote)
+                except Exception:
+                    pass
+                raise
+            print("Verified backup:", name, size, "bytes")
+
+if __name__ == "__main__":
+    main()
