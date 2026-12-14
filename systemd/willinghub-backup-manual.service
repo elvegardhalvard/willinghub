@@ -1,0 +1,17 @@
+[Unit]
+Description=Willing Hub manual encrypted backup
+ConditionPathExists=/etc/willinghub-backup/rclone.conf
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/willinghub-backup/willinghub_backup.py
+TimeoutStartSec=90min
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/willinghub-backup /etc/willinghub-backup
+NoNewPrivileges=true
