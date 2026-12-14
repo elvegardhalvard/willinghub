@@ -3,6 +3,9 @@ import datetime as dt
 import fcntl
 import hashlib
 import os
+import re
+import json
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -42,6 +45,44 @@ def digest(path):
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.digest()
+
+def retention(names, now):
+    """Only consider our own successfully verified archive names."""
+    weeks, months = {}, {}
+    current_month = now.year * 12 + now.month
+    for name in sorted(names, reverse=True):
+        if not re.fullmatch(r"willinghub-\d{8}T\d{12}Z\.tar\.gz", name):
+            continue
+        stamp = dt.datetime.strptime(name, "willinghub-%Y%m%dT%H%M%S%fZ.tar.gz")
+        stamp = stamp.replace(tzinfo=dt.timezone.utc).astimezone(ZoneInfo("Europe/Oslo"))
+        if stamp > now:
+            continue
+        week = stamp.isocalendar()[:2]
+        weeks.setdefault(week, name)
+        age = current_month - (stamp.year * 12 + stamp.month)
+        if 0 <= age < 6:
+            months.setdefault((stamp.year, stamp.month), name)
+    keep = set(list(weeks.values())[:4]) | set(months.values())
+    return keep
+
+def rotate(now):
+    # Only prune archives recorded as verified locally. Unknown remote files are untouched.
+    index = STATE / "verified.json"
+    names = json.loads(index.read_text())
+    keep = retention(names, now)
+    for name in list(names):
+        if name not in keep:
+            rclone("deletefile", REMOTE + name)
+            names.remove(name)
+            save_json(index, names)
+
+def save_json(path, value):
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w") as f:
+        json.dump(value, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 def main():
     os.umask(0o077)
@@ -89,6 +130,12 @@ def main():
                 except Exception:
                     pass
                 raise
+            index = STATE / "verified.json"
+            names = json.loads(index.read_text()) if index.exists() else []
+            names.append(name)
+            save_json(index, names)
+            save_json(STATE / "last-success.json", {"name": name, "bytes": size, "timestamp": now.isoformat()})
+            rotate(now.astimezone(ZoneInfo("Europe/Oslo")))
             print("Verified backup:", name, size, "bytes")
 
 if __name__ == "__main__":
