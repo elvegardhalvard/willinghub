@@ -155,6 +155,15 @@
                     <div><dt>Størrelse</dt><dd id="backupSize">–</dd></div>
                     <div><dt>Datakvote brukt/reservert</dt><dd id="backupUsage">–</dd></div>
                 </dl>
+                <p id="backupCounts"></p>
+                <details><summary>Innstillinger</summary>
+                    <form id="backupSettings">
+                        <label>Opplasting (kB/s)<input id="backupBandwidth" type="number" min="1" max="10000" required></label>
+                        <label>Maks per opplasting (MB)<input id="backupLimit" type="number" min="1" max="10000" required></label>
+                        <label>Månedlig kvote (MB)<input id="backupMonthly" type="number" min="1" max="10000" required></label>
+                        <button class="mode-button" type="submit">Lagre innstillinger</button>
+                    </form>
+                </details>
                 <progress id="backupProgress" max="500" value="0"></progress>
                 <button class="mode-button" id="backupPause" type="button">Pause automatikk</button>
                 <button class="mode-button" id="backupNow" type="button">Backup nå</button>
