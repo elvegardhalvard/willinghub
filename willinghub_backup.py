@@ -20,6 +20,14 @@ CONFIG = "/etc/willinghub-backup/rclone.conf"
 REMOTE = "gdrive-crypt:"
 LIMIT = 100_000_000
 MONTH_LIMIT = 500_000_000
+BANDWIDTH = 256
+def load_settings():
+    path = Path("/etc/willinghub-backup/settings.json")
+    data = json.loads(path.read_text()) if path.exists() else {}
+    values = [data.get(k, d) for k,d in (("upload_mb",100),("monthly_mb",500),("bandwidth_kbs",256))]
+    if any(type(v) is not int or not 1 <= v <= 10000 for v in values):
+        raise ValueError("Invalid backup settings")
+    return values[0]*1000000, values[1]*1000000, values[2]
 FILES = (
     "/etc/willinghub-victron.env",
     "/etc/willinghub-admin.env",
@@ -29,7 +37,7 @@ FILES = (
 
 def rclone(*args, **kwargs):
     return subprocess.run(
-        ["/usr/bin/rclone", "--config", CONFIG, "--bwlimit", "250k",
+        ["/usr/bin/rclone", "--config", CONFIG, "--bwlimit", str(BANDWIDTH * 1000),
          "--retries", "1", "--low-level-retries", "1",
          "--contimeout", "15s", "--timeout", "60s", *args],
         check=True, timeout=1800, **kwargs)
@@ -73,7 +81,7 @@ def rotate(now):
     names = json.loads(index.read_text())
     keep = retention(names, now)
     for name in list(names):
-        if name not in keep:
+        if name not in keep and re.fullmatch(r"willinghub-\d{8}T\d{12}Z\.tar\.gz", name):
             rclone("deletefile", REMOTE + name)
             names.remove(name)
             save_json(index, names)
@@ -90,6 +98,8 @@ class Offline(Exception):
     pass
 
 def main():
+    global LIMIT, MONTH_LIMIT, BANDWIDTH
+    LIMIT, MONTH_LIMIT, BANDWIDTH = load_settings()
     os.umask(0o077)
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (STATE / "lock").open("a") as lock:
@@ -146,6 +156,7 @@ def main():
             save_json(index, names)
             save_json(STATE / "last-success.json", {"name": name, "bytes": size, "timestamp": now.isoformat()})
             rotate(now.astimezone(ZoneInfo("Europe/Oslo")))
+            publish_status("success")
             print("Verified backup:", name, size, "bytes")
 
 def publish_status(outcome):
@@ -156,7 +167,8 @@ def publish_status(outcome):
         return json.loads(path.read_text()) if path.exists() else default
     data = read("last-success.json", {})
     data.update(names=read("verified.json", []), usage_month=month,
-                usage=read("usage-" + month, 0), outcome=outcome)
+                usage=read("usage-" + month, 0), outcome=outcome,
+                monthly_mb=MONTH_LIMIT / 1000000, upload_mb=LIMIT / 1000000, bandwidth_kbs=BANDWIDTH)
     public = Path("/var/lib/willinghub-backup-public/status.json")
     save_json(public, data)
     public.chmod(0o644)
@@ -178,7 +190,6 @@ def notify_failure():
 if __name__ == "__main__":
     try:
         main()
-        publish_status("success")
     except Offline:
         publish_status("offline")
         print("Backup skipped: Google API network unavailable")
