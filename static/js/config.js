@@ -36,7 +36,8 @@ export function initConfig() {
             el("backupNext").textContent = paused ? "–" : data.next || "–";
             el("backupSize").textContent = data.bytes == null ? "–" : (data.bytes / 1e6).toFixed(2) + " MB";
             const usage = data.usage_month === new Date().toISOString().slice(0,7) ? (data.usage || 0) / 1e6 : 0;
-            el("backupUsage").textContent = usage.toFixed(2) + " / 500 MB";
+            el("backupUsage").textContent = usage.toFixed(2) + " / " + (data.monthly_mb || 500) + " MB";
+            el("backupProgress").max = data.monthly_mb || 500;
             el("backupProgress").value = usage;
             el("backupList").replaceChildren(...(data.names || []).map(name => {
                 const li = document.createElement("li"); li.textContent = name; return li;
