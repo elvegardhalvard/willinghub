@@ -139,6 +139,19 @@ def main():
             rotate(now.astimezone(ZoneInfo("Europe/Oslo")))
             print("Verified backup:", name, size, "bytes")
 
+def publish_status(outcome):
+    now = dt.datetime.now(dt.timezone.utc)
+    month = now.strftime("%Y-%m")
+    def read(name, default):
+        path = STATE / name
+        return json.loads(path.read_text()) if path.exists() else default
+    data = read("last-success.json", {})
+    data.update(names=read("verified.json", []), usage_month=month,
+                usage=read("usage-" + month, 0), outcome=outcome)
+    public = Path("/var/lib/willinghub-backup-public/status.json")
+    save_json(public, data)
+    public.chmod(0o644)
+
 def notify_failure():
     try:
         settings = json.loads(Path("/etc/willinghub-discord.json").read_text())
@@ -156,9 +169,14 @@ def notify_failure():
 if __name__ == "__main__":
     try:
         main()
+        publish_status("success")
     except BlockingIOError:
         print("Backup already running")
     except Exception:
+        try:
+            publish_status("failed")
+        except Exception:
+            pass
         notify_failure()
         raise SystemExit("Backup failed; previous verified backups retained where possible")
 
