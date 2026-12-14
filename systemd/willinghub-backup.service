@@ -14,5 +14,5 @@ IOSchedulingClass=idle
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/var/lib/willinghub-backup /var/lib/willinghub-backup-public /etc/willinghub-backup
+ReadWritePaths=/home/pi/willinghub/data /var/lib/willinghub-backup /var/lib/willinghub-backup-public /etc/willinghub-backup
 NoNewPrivileges=true
