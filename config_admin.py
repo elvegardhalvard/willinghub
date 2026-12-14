@@ -60,6 +60,27 @@ def status():
     return jsonify(service=service or "Ukjent", version=version or "Ukjent")
 
 
+@app.post("/backup-settings")
+@app.post("/admin/backup-settings")
+def backup_settings():
+    import json
+    body = request.get_json(silent=True)
+    keys = ("upload_mb", "monthly_mb", "bandwidth_kbs")
+    if not isinstance(body, dict) or set(body) != set(keys) or any(
+        type(body[k]) is not int or not 1 <= body[k] <= 10000 for k in keys
+    ):
+        return jsonify(error="Invalid settings"), 400
+    try:
+        result = subprocess.run(["/usr/bin/sudo", "-n", "/usr/bin/python3", "-I",
+            "/usr/local/lib/willinghub-backup/settings.py"], input=json.dumps(body),
+            text=True, capture_output=True, timeout=8)
+        if result.returncode:
+            return jsonify(error="Settings rejected"), 503
+        return jsonify(saved=True)
+    except (OSError, subprocess.TimeoutExpired):
+        return jsonify(error="Settings unavailable"), 503
+
+
 @app.post("/backup-status")
 @app.post("/admin/backup-status")
 def backup_status():
@@ -70,6 +91,9 @@ def backup_status():
     try:
         state = Path("/var/lib/willinghub-backup-public/status.json")
         data = json.loads(state.read_text()) if state.exists() else {}
+        settings = Path("/var/lib/willinghub-backup-public/settings.json")
+        if settings.exists():
+            data.update(json.loads(settings.read_text()))
         data["timer"] = systemctl("is-enabled", "willinghub-backup.timer")
         data["next"] = systemctl("show", "-p", "NextElapseUSecRealtime", "--value", "willinghub-backup.timer")
         data["running"] = any(systemctl("is-active", unit) in ("active", "activating")
