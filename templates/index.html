@@ -145,11 +145,9 @@
                 </div>
                 <p id="configMessage" class="system-note" role="status">Administrasjon krever privat Tailscale Serve-tilgang.</p>
             </section>
-            <section class="card config-card" id="backupCard" hidden>
-                <h2>Sikkerhetskopiering</h2>
-                <p>Google Drive · Kryptert</p>
+            <section class="card config-card" id="backupCard">
+                <div class="card-header"><div><span class="card-kicker">GOOGLE DRIVE · KRYPTERT</span><h2>Sikkerhetskopiering</h2></div><span class="status-pill" id="backupStatus">–</span></div>
                 <dl class="status-readings">
-                    <div><dt>Status</dt><dd id="backupStatus">–</dd></div>
                     <div><dt>Siste backup</dt><dd id="backupLast">–</dd></div>
                     <div><dt>Neste backup</dt><dd id="backupNext">–</dd></div>
                     <div><dt>Størrelse</dt><dd id="backupSize">–</dd></div>
@@ -157,18 +155,20 @@
                 </dl>
                 <p id="backupCounts"></p>
                 <details><summary>Innstillinger</summary>
-                    <form id="backupSettings">
+                    <form id="backupSettings" novalidate>
                         <label>Opplasting (kB/s)<input id="backupBandwidth" type="number" min="1" max="10000" required></label>
                         <label>Maks per opplasting (MB)<input id="backupLimit" type="number" min="1" max="10000" required></label>
                         <label>Månedlig kvote (MB)<input id="backupMonthly" type="number" min="1" max="10000" required></label>
                         <button class="mode-button" type="submit">Lagre innstillinger</button>
+                    <p id="backupSettingsMessage" role="status" class="system-note"></p>
                     </form>
                 </details>
                 <progress id="backupProgress" max="500" value="0"></progress>
-                <button class="mode-button" id="backupPause" type="button">Pause automatikk</button>
-                <button class="mode-button" id="backupNow" type="button">Backup nå</button>
+                <div class="backup-buttons"><button class="mode-button" id="backupPause" type="button">Pause automatikk</button>
+                <button class="mode-button" id="backupNow" type="button">Backup nå</button></div>
                 <button class="mode-button" id="backupRefresh" type="button">Hent status</button>
                 <details><summary>Lagrede sikkerhetskopier</summary><ul id="backupList"></ul></details>
+                <p class="system-note" id="backupLock">Lås opp administrasjon for å endre innstillinger eller starte backup.</p>
                 <p class="system-note" id="backupMessage" role="status"></p>
             </section>
             <section class="card config-card" id="configTodo" aria-labelledby="configTodoTitle">
