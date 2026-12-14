@@ -21,6 +21,38 @@ export function initConfig() {
         return response.json();
     }
 
+    const backupCard = document.getElementById("backupCard");
+    const el = id => document.getElementById(id);
+    let paused = false;
+    async function refreshBackup() {
+        try {
+            const data = await request("backup-status", {});
+            paused = data.timer !== "enabled";
+            el("backupStatus").textContent = data.running ? "Kjører" : paused ? "Pauset / ikke aktivert" : "Aktiv";
+            el("backupPause").textContent = paused ? "Gjenoppta automatikk" : "Pause automatikk";
+            el("backupNow").disabled = !!data.running;
+            el("backupLast").textContent = data.timestamp ? new Date(data.timestamp).toLocaleString("nb-NO") : "–";
+            el("backupNext").textContent = paused ? "–" : data.next || "–";
+            el("backupSize").textContent = data.bytes == null ? "–" : (data.bytes / 1e6).toFixed(2) + " MB";
+            const usage = data.usage_month === new Date().toISOString().slice(0,7) ? (data.usage || 0) / 1e6 : 0;
+            el("backupUsage").textContent = usage.toFixed(2) + " / 500 MB";
+            el("backupProgress").value = usage;
+            el("backupList").replaceChildren(...(data.names || []).map(name => {
+                const li = document.createElement("li"); li.textContent = name; return li;
+            }));
+        } catch { el("backupMessage").textContent = "Kunne ikke hente backupstatus."; }
+    }
+    async function backupAction(action) {
+        try {
+            await request("action", {action});
+            el("backupMessage").textContent = "Kommando mottatt.";
+            await refreshBackup();
+        } catch { el("backupMessage").textContent = "Kommando ikke bekreftet."; }
+    }
+    el("backupPause").addEventListener("click", () => backupAction(paused ? "backup-resume" : "backup-pause"));
+    el("backupNow").addEventListener("click", () => backupAction("backup-now"));
+    el("backupRefresh").addEventListener("click", refreshBackup);
+
     auth.addEventListener("submit", async event => {
         event.preventDefault();
         password = input.value;
@@ -31,9 +63,12 @@ export function initConfig() {
             document.getElementById("configService").textContent = status.service;
             document.getElementById("configVersion").textContent = status.version;
             actions.hidden = false;
+            backupCard.hidden = false;
+            await refreshBackup();
             message.textContent = "Administrasjon er låst opp for denne siden.";
         } catch {
             actions.hidden = true;
+            backupCard.hidden = true;
             password = undefined;
             message.textContent = "Kunne ikke låse opp. Sjekk passordet og privat Tailscale Serve-tilgang.";
         }
