@@ -10,6 +10,9 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 import sqlite3
 import socket
+import sys
+import pwd
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -104,6 +107,9 @@ def main():
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (STATE / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for leftover in STATE.glob("snapshot-*"):
+            if leftover.is_dir() and not leftover.is_symlink():
+                shutil.rmtree(leftover)
         try:
             with socket.create_connection(("www.googleapis.com", 443), timeout=10):
                 pass
@@ -116,7 +122,17 @@ def main():
         used = int(ledger.read_text()) if ledger.exists() else 0
         with tempfile.TemporaryDirectory(prefix="snapshot-", dir=STATE) as tmp:
             work = Path(tmp)
-            snapshot(work / "willing.db")
+            # Child reads the live database with ordinary pi permissions.
+            account = pwd.getpwnam("pi")
+            with tempfile.TemporaryDirectory(prefix="willinghub-db-") as scratch:
+                os.chown(scratch, account.pw_uid, account.pw_gid)
+                subprocess.run([sys.executable, "-I", __file__, "--snapshot-stdout"],
+                               user=account.pw_uid, group=account.pw_gid, extra_groups=[],
+                               cwd=scratch, stdout=(work / "willing.db").open("wb"),
+                               check=True, timeout=300)
+            with sqlite3.connect(work / "willing.db") as checked:
+                if checked.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                    raise RuntimeError("Snapshot integrity check failed")
             archive = work / name
             with tarfile.open(archive, "w:gz") as tar:
                 tar.add(work / "willing.db", arcname="data/willing.db")
@@ -188,6 +204,11 @@ def notify_failure():
         pass
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--snapshot-stdout"]:
+        snapshot(Path.cwd() / "snapshot.db")
+        with open("snapshot.db", "rb") as source:
+            shutil.copyfileobj(source, sys.stdout.buffer)
+        sys.exit(0)
     try:
         main()
     except Offline:
