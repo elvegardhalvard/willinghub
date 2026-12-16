@@ -3,6 +3,7 @@ from victron import victron, history
 from maintenance import init_maintenance
 from improvements import init_improvements
 from battery_forecast import battery_forecast
+from willing_ai.routes import init_ai
 import os
 import sqlite3
 import subprocess
@@ -193,6 +194,16 @@ def victron_history():
     return jsonify(
         history.to_list(range_name)
     )
+
+
+def ai_snapshot():
+    data = victron.to_dict()
+    reading = blue_smart_reading
+    data["charger"] = reading[1] if reading and time.monotonic() - reading[0] < 60 else None
+    return data
+
+
+init_ai(app, ai_snapshot, lambda: battery_forecast(history.db_path, victron.to_dict()["battery"]), history.db_path)
 
 
 if __name__ == "__main__":
