@@ -25,11 +25,23 @@ def init_ai(app, snapshot, forecast, db_path):
             return jsonify(error="Skriv et spørsmål på maks 500 tegn."), 400
         start = time.monotonic()
         try:
-            parts = chat(q.strip(), snapshot(), forecast)
+            sensor_data = snapshot()
+            forecast_data = None
+            def get_forecast():
+                nonlocal forecast_data
+                if forecast_data is None:
+                    forecast_data = forecast()
+                return forecast_data
+            parts = chat(q.strip(), sensor_data, get_forecast)
             elapsed = round((time.monotonic()-start)*1000)
             with closing(connect()) as db, db:
                 for part in parts:
                     part["id"] = uuid.uuid4().hex
+                    part["encoder"] = "encoder_v1"
+                    part["decoder"] = "decoder_v2"
+                    part["sensor_snapshot"] = sensor_data
+                    if part["intent"] == "battery_prediction":
+                        part["forecast"] = forecast_data
                     db.execute("INSERT INTO feedback VALUES (?, ?, ?, ?, ?, NULL, NULL)",
                         (part["id"], time.time(), q, json.dumps(part, ensure_ascii=False), elapsed))
             return jsonify(parts=parts, elapsed_ms=elapsed)
@@ -62,7 +74,7 @@ def init_ai(app, snapshot, forecast, db_path):
             rows = [dict(row) for row in db.execute("SELECT * FROM feedback WHERE rating IS NOT NULL ORDER BY created")]
         for row in rows:
             row["detail"] = json.loads(row["detail"])
-            row["encoder"] = "encoder_v1"
-            row["decoder"] = "decoder_v2"
+            row["encoder"] = row["detail"].get("encoder", "encoder_v1")
+            row["decoder"] = row["detail"].get("decoder", "decoder_v2")
         return Response(json.dumps(rows, ensure_ascii=False, indent=2), mimetype="application/json",
                         headers={"Content-Disposition": "attachment; filename=willing-ai-feedback.json", "Cache-Control": "no-store"})
