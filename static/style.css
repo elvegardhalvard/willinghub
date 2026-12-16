@@ -656,3 +656,59 @@ body.is-main-page { overscroll-behavior-y: contain; }
 #backupCard form label { display:grid; grid-template-columns:1fr minmax(70px,100px); align-items:center; gap:10px; margin:8px 0; }
 #backupCard form input { width:100%; min-width:0; box-sizing:border-box; }
 #backupCard #backupCounts { font-size:.85rem; opacity:.85; }
+
+
+/* Keep chat navigation visible while the document scrolls. */
+body:has(#ai-view.active) #backButton:not([hidden]) {
+    position: sticky;
+    top: calc(8px + env(safe-area-inset-top));
+    z-index: 30;
+    background: #102633;
+    box-shadow: 0 4px 16px rgba(0,0,0,.22);
+}
+
+/* Consistent, touch-friendly Config actions. */
+#config-view .config-card button,
+#config-view .config-card a[download] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 10px 16px;
+    border: 1px solid rgba(148,190,210,.23);
+    border-radius: 12px;
+    background: #142d3b;
+    color: var(--text);
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .15s;
+    box-sizing: border-box;
+}
+#config-view .config-card button[hidden] { display: none; }
+#config-view .config-card button:disabled { opacity: .42; cursor: not-allowed; }
+#config-view .config-card button:focus-visible,
+#config-view .config-card a[download]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover:hover) {
+    #config-view .config-card button:not(:disabled):hover,
+    #config-view .config-card a[download]:hover { background: #1d4050; border-color: var(--accent); }
+}
+#config-view .config-card button:not(:disabled):active,
+#config-view .config-card a[download]:active { transform: scale(.98); }
+#config-view .config-card button[type="submit"],
+#config-view #backupNow { background: var(--accent); color: #04212b; border-color: transparent; }
+#config-view .config-card button[type="submit"]:not(:disabled):hover,
+#config-view #backupNow:not(:disabled):hover { background: #8adbd0; }
+#config-view [data-admin-action="poweroff"] { color: #ffb4b4; background: #39242d; border-color: #75434b; }
+#config-view #aiRefresh, #config-view #backupRefresh { margin: 8px 6px 8px 0; }
+#config-view #improvementsList li { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0; }
+#config-view #improvementsList li label { flex:1; min-width:0; overflow-wrap:anywhere; }
+#config-view #improvementsList li button { flex:0 0 44px; padding:0; color:#ffb4b4; background:transparent; font-size:1.25rem; }
+#config-view #improvementsForm { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#config-view #improvementsForm label { flex-basis:100%; }
+#config-view #improvementTitle { flex:1; min-width:0; }
