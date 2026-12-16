@@ -8,6 +8,7 @@
     <title>Willing Hub</title>
     <link rel="stylesheet" href="/static/style.css">
     <link rel="stylesheet" href="/static/maintenance.css">
+<style>.ai-user{margin:12px 0 12px auto;padding:12px 16px;background:#17445a;border-radius:16px;max-width:85%;overflow-wrap:anywhere}.ai-answer{margin:10px 0;overflow-wrap:anywhere}.ai-controls{display:flex;gap:8px}.ai-controls [aria-pressed="true"]{outline:2px solid #67d9c2}.ai-answer textarea{width:100%;min-height:80px;margin:8px 0}.ai-form{display:grid;gap:8px;margin-top:16px}#aiMessages{max-height:55vh;overflow-y:auto}</style>
 </head>
 <body>
     <main class="app-shell">
@@ -82,6 +83,7 @@
             </div>
 
             <nav id="homeMenu" class="menu-grid" aria-label="Hovedmeny">
+                <button class="menu-tile" type="button" data-view="ai-view"><span class="tile-icon">✧</span><span>Willing AI</span><small>Lokal båtassistent</small></button>
                 <button class="menu-tile" type="button" data-view="navigation-view">
                     <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot, GPS og kart</small>
                 </button>
@@ -122,6 +124,7 @@
 
         <section id="config-view" class="app-view" data-title="Config">
             <h1>Config</h1>
+            <section class="card config-card"><h2>Willing AI</h2><p id="aiStats">–</p><p id="aiModels" class="system-note"></p><button id="aiRefresh" class="mode-button" type="button">Hent statistikk</button><a href="/api/ai/export" download>Eksporter treningsdata (JSON)</a></section>
             <section class="card config-card">
                 <h2>Willing Hub</h2>
                 <button id="configReload" class="mode-button" type="button">Last inn siden på nytt</button>
@@ -526,6 +529,12 @@
             <p id="maintenanceStatus" class="system-note" role="status" tabindex="-1"></p>
             <div id="maintenanceContent"></div>
         </section>
+        <section id="ai-view" class="app-view" data-title="Willing AI">
+            <h1>Willing AI</h1><p class="system-note">Lokal assistent · Lesetilgang</p>
+            <div id="aiMessages" aria-live="polite"></div>
+            <form id="aiForm" class="ai-form"><label for="aiQuestion">Spør om båten</label><input id="aiQuestion" maxlength="500" required placeholder="Hvor mye batteri har jeg igjen?" autocomplete="off"><button id="aiSend" class="mode-button primary-button" type="submit">Send</button></form>
+            <p id="aiWait" role="status" class="system-note"></p>
+        </section>
     </main>
 
     <footer><span>Willing Hub</span><span>lokalt båtnettverk</span></footer>
@@ -555,6 +564,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="module" src="/static/app.js"></script>
     <script type="module" src="/static/js/config-todo.js"></script>
+    <script type="module" src="/static/js/willing-ai.js"></script>
 </body>
 </html>
 
