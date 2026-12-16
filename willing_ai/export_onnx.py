@@ -78,10 +78,11 @@ def export(name, decoder=False):
             x[0, 0] = c["bos_id"]
         return torch.from_numpy(x)
     path = ROOT / (name + ".onnx")
-    with torch.no_grad():
+    # Keep gradients enabled during tracing to avoid fused inference-only attention.
+    with torch.enable_grad():
         torch.onnx.export(model, (sample(n // 2),), str(path),
                           input_names=["tokens"], output_names=["logits"],
-                          opset_version=17, dynamo=False)
+                          opset_version=17)
     onnx.checker.check_model(str(path))
     session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
     for length in sorted({1, 2, 5, n // 2, n - 1, n}):
@@ -104,6 +105,7 @@ def export(name, decoder=False):
 
 if __name__ == "__main__":
     torch.set_num_threads(1)
-    torch.backends.mha.set_fastpath_enabled(False)
+    if hasattr(torch.backends, "mha"):
+        torch.backends.mha.set_fastpath_enabled(False)
     export("encoder_v1")
     export("decoder_v2", decoder=True)
