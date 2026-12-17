@@ -1,6 +1,7 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
 from shelly_charger import init_charger_plug
+from shore_power import init_shore_power
 from shelly_climate import ClimateMonitor, ROOMS
 from maintenance import init_maintenance
 from improvements import init_improvements
@@ -17,6 +18,7 @@ import time
 
 app = Flask(__name__)
 init_charger_plug(app)
+init_shore_power(app, history.db_path)
 init_maintenance(app, history.db_path)
 init_improvements(app, history.db_path)
 climate = ClimateMonitor(history.db_path)
