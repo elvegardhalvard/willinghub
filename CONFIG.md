@@ -168,3 +168,8 @@ Environment="SHELLY_SHORE_1_ID=ENHETENS_ID_FRA_SHELLY"
 ```
 
 Bruk `curl http://PLUGGENS_IPV4/shelly` for å lese ID og generasjon (Gen2/3). Gi hver plugg en DHCP-reservasjon. Ikke bruk batteriladerens ID eller adresse på Landstrøm. Navn og energiteller lagres i `data/willing.db`. Nullstilling er lokal i Willing Hub og endrer ikke Shellys egen energiteller; den krever en fersk måling fra pluggen. Før første nullstilling vises pluggens rapporterte totale energi. Hvis pluggen selv nullstiller telleren, videreføres sist registrerte forbruk; eventuelt forbruk mellom siste avlesning og fysisk nullstilling kan ikke gjenskapes. API: `GET /api/shore-power/1`.
+
+
+## eeese Otto – lokal Tuya-integrasjon
+
+Installer TinyTuya i Willing Hub sitt eksisterende venv (`venv/bin/pip install tinytuya==1.22.0`). Bruk en lokal, root-beskyttet EnvironmentFile med `OTTO_ADDRESS`, `OTTO_DEVICE_ID` og `OTTO_LOCAL_KEY`; aldri legg nøkkelen i Git eller logger. Bruk en DHCP-reservasjon. Otto bruker Tuya 3.3. API `GET /api/otto` viser status og `POST /api/otto` tar én verifisert innstilling per JSON-objekt. DP 1 av/på; 2 ønsket RH (25–80 % i steg 5); 6 målt RH; 8 spjeld; 16 barnesikring; 17 timer (cancel/1h/2h/3h); 19 feil. DP 5 vises uten styring, og DP 10 (ionisering) endres ikke. Ingen automatiske startkommandoer sendes. Sørg for at bruk og plassering om bord er i samsvar med apparatets bruksanvisning, inkludert krav til romstørrelse, ventilasjon og kuldemedium.
