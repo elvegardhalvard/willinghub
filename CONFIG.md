@@ -138,3 +138,16 @@ Environment="SHELLY_SALOON_ADDRESS=MAC_SALONG"
 Bruk `sudo systemctl edit willinghub.service` og restart tjenesten. Sensorene bruker BTHome v2 uten kryptering. Ingen paring kreves. Se `/api/climate` for liveverdier og `/api/climate/forepeak/history?hours=24` for historikk. Klimadata lagres i samme SQLite-database som Victron, omtrent hvert femte minutt, og beholdes opptil ett år. Status viser advarsel ved 5 °C eller lavere og kritisk ved 0 °C eller lavere. Tre minutter uten en ny måling markeres som utdatert.
 
 For valgfritt Discord-varsel fra eksisterende temperaturvarsler, sett `temperature_url` til `http://127.0.0.1:5000/api/climate/saloon` i den lokale Discord-konfigurasjonen. Dette overvåker kun salongen.
+
+
+## Shelly smartplugg for batteriladeren
+
+Legg inn en separat lokal systemd-drop-in (f.eks. `charger-plug.conf`) med:
+
+```ini
+[Service]
+Environment="SHELLY_CHARGER_ADDRESS=PLUGGENS_IPV4"
+Environment="SHELLY_CHARGER_ID=ENHETENS_ID_FRA_SHELLY"
+```
+
+Bruk en DHCP-reservasjon. Integrasjonen bruker lokal HTTP (Shelly Gen2/3 RPC) uten autentisering, og kontrollerer enhetens ID før styring. Hold pluggen på et betrodd nett, og Willing Hub privat. Sjekk laderens inngangs-/innkoblingsstrøm mot pluggens spesifikasjoner, og monter bare tørt og egnet. Ingen kommando sendes ved oppstart, bare ved eksplisitt trykk på knappen. `GET /api/charger-plug` viser status. Pluggens energiteller vises i kWh (fra enhetens teller i Wh), ikke som historikk over døgnet. Victron-historikken er uendret.
