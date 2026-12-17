@@ -122,4 +122,19 @@ journalctl -u willinghub-notifications.service -n 20 --no-pager
 
 Batterivarselet bruker ferske SmartShunt-målinger. Med standardgrensen kommer det én melding ved 30 % eller lavere, og én når nivået er tilbake på minst 35 %. Oppsummeringen sendes etter kl. 08 norsk tid. Den viser energi levert fra batteriet, netto inn eller ut av batteriet og solproduksjon for foregående kalenderdøgn, med måledekning. SmartShunt alene måler ikke alt forbruk som dekkes direkte av en ladekilde. Eldre historikk uten ferskhetsmarkering regnes ikke med.
 
-Temperaturvarslet trenger en lokal kilde som returnerer JSON med `temperature_c` og `fresh`. Legg til `"temperature_url": "http://ADRESSE/sti"` og eventuelt `"temperature_limit": 5` i samme JSON-fil når en slik kilde er tilgjengelig. Sett bare `fresh` til `true` for en gyldig, nylig måling. Varslet sendes ved grensen og oppheves når temperaturen har steget to grader over den. Willing Hub har foreløpig ingen tilkoblet temperaturkilde.
+Temperaturvarslet trenger en lokal kilde som returnerer JSON med `temperature_c` og `fresh`. Legg til `"temperature_url": "http://ADRESSE/sti"` og eventuelt `"temperature_limit": 5` i samme JSON-fil når en slik kilde er tilgjengelig. Sett bare `fresh` til `true` for en gyldig, nylig måling. Varslet sendes ved grensen og oppheves når temperaturen har steget to grader over den. Se Shelly BLU H&T-oppsettet nedenfor.
+
+
+## Shelly BLU H&T
+
+Legg sensoradressene i en lokal systemd-drop-in for Willing Hub (ikke i Git):
+
+```ini
+[Service]
+Environment="SHELLY_FOREPEAK_ADDRESS=MAC_FORPIGG"
+Environment="SHELLY_SALOON_ADDRESS=MAC_SALONG"
+```
+
+Bruk `sudo systemctl edit willinghub.service` og restart tjenesten. Sensorene bruker BTHome v2 uten kryptering. Ingen paring kreves. Se `/api/climate` for liveverdier og `/api/climate/forepeak/history?hours=24` for historikk. Klimadata lagres i samme SQLite-database som Victron, omtrent hvert femte minutt, og beholdes opptil ett år. Status viser advarsel ved 5 °C eller lavere og kritisk ved 0 °C eller lavere. Tre minutter uten en ny måling markeres som utdatert.
+
+For valgfritt Discord-varsel fra eksisterende temperaturvarsler, sett `temperature_url` til `http://127.0.0.1:5000/api/climate/saloon` i den lokale Discord-konfigurasjonen. Dette overvåker kun salongen.
