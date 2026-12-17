@@ -351,9 +351,17 @@
                         <span class="status-pill">Venter på data</span>
                     </div>
                     <div class="control-row charger-control">
-                        <div><strong>Smartplugg</strong><small>Demomodus</small></div>
-                        <button id="chargerPlugPower" class="power-button" type="button" aria-label="Smartplugg for laderen, demomodus" aria-pressed="false">AV</button>
+                        <div><strong>Smartplugg</strong><small id="chargerPlugStatus" role="status">Venter på status</small></div>
+                        <button id="chargerPlugPower" class="power-button" type="button" aria-label="Smartplugg for laderen" aria-pressed="false" disabled>–</button>
                     </div>
+                    <h3>Fra landstrøm (AC)</h3>
+                    <div class="detail-grid charger-metrics">
+                        <div class="metric"><span class="metric-label">Effekt</span><strong><span id="plugPower">–</span> <small>W</small></strong></div>
+                        <div class="metric"><span class="metric-label">Spenning</span><strong><span id="plugVoltage">–</span> <small>V</small></strong></div>
+                        <div class="metric"><span class="metric-label">Strøm</span><strong><span id="plugCurrent">–</span> <small>A</small></strong></div>
+                        <div class="metric"><span class="metric-label">Pluggens energiteller</span><strong><span id="plugEnergy">–</span> <small>kWh</small></strong></div>
+                    </div>
+                    <h3>Fra laderen (DC)</h3>
                     <div class="detail-grid charger-metrics">
                         <div class="metric"><span class="metric-label">Ladespenning</span><strong><span id="chargerVoltage">–</span> <small>V</small></strong></div>
                         <div class="metric"><span class="metric-label">Ladestrøm</span><strong><span id="chargerCurrent">–</span> <small>A</small></strong></div>
