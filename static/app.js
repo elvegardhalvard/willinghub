@@ -4,6 +4,7 @@ import { startVictronUpdates } from "./js/victron.js";
 import { initModals } from "./js/modals.js";
 import { initAutopilot } from "./js/autopilot.js";
 import { initNavigation } from "./js/navigation.js";
+import { initShorePower } from "./js/shore-power.js";
 import { initChargerPlug } from "./js/shelly-charger.js";
 import { initClimate } from "./js/climate.js";
 import { initHvac } from "./js/hvac.js";
@@ -20,6 +21,7 @@ initLights();
 initSailing();
 
 initChargerPlug();
+initShorePower();
 
 initAis();
 
