@@ -454,6 +454,29 @@
                 <div class="control-row"><span><strong>Viftemodus</strong><small>Automatisk regulering</small></span><div class="segmented-control" id="fanControl"><button class="active" type="button" data-fan="auto">Auto</button><button type="button" data-fan="low">Lav</button><button type="button" data-fan="high">Høy</button></div></div>
                 <div class="system-note"><span class="status-dot muted"></span><span id="heaterStatus">Varmeren er ikke koblet til ennå</span></div>
             </section>
+            <section class="card otto-card" id="ottoCard" aria-labelledby="ottoTitle">
+                <div class="card-header">
+                    <div><span class="card-kicker">EEESE OTTO</span><h2 id="ottoTitle">Luftavfukter</h2></div>
+                    <button id="ottoPower" class="power-button" type="button" aria-label="Luftavfukter av eller på" aria-pressed="false" disabled>–</button>
+                </div>
+                <div class="otto-gauge" aria-label="Ønsket luftfuktighet">
+                    <svg viewBox="0 0 220 142" aria-hidden="true" fill="none">
+                        <path d="M30 121 A80 80 0 1 1 190 121" stroke="currentColor" stroke-width="10" stroke-linecap="round" class="otto-gauge-track" pathLength="100"/>
+                        <path d="M30 121 A80 80 0 1 1 190 121" stroke="currentColor" stroke-width="10" stroke-linecap="round" class="otto-gauge-fill" id="ottoGaugeFill" pathLength="100" stroke-dasharray="0 100"/>
+                    </svg>
+                    <div class="otto-gauge-value"><strong id="ottoTarget">–</strong><small> %</small><span>Ønsket luftfuktighet</span></div>
+                </div>
+                <div class="stepper otto-stepper"><button id="ottoMinus" type="button" aria-label="Senk ønsket luftfuktighet med 5 prosentpoeng" disabled>−</button><span>5 prosentpoeng</span><button id="ottoPlus" type="button" aria-label="Øk ønsket luftfuktighet med 5 prosentpoeng" disabled>+</button></div>
+                <div class="detail-grid otto-metrics">
+                    <div class="metric"><span class="metric-label">Målt luftfuktighet</span><strong><span id="ottoHumidity">–</span> <small>%</small></strong></div>
+                    <div class="metric"><span class="metric-label">Driftsmodus</span><strong id="ottoMode">–</strong></div>
+                </div>
+                <div class="control-row"><span><strong>Spjeld</strong><small>Automatisk bevegelse</small></span><button id="ottoSwing" class="mode-button" type="button" aria-pressed="false" disabled>–</button></div>
+                <div class="control-row"><span><strong>Barnesikring</strong></span><button id="ottoLock" class="mode-button" type="button" aria-pressed="false" disabled>–</button></div>
+                <div class="control-row"><label for="ottoTimer">Timer</label><select id="ottoTimer" disabled><option value="">–</option><option value="cancel">Av</option><option value="1h">1 time</option><option value="2h">2 timer</option><option value="3h">3 timer</option></select></div>
+                <p id="ottoFault" class="status-alert" data-level="warning" hidden></p>
+                <p id="ottoStatus" class="system-note" role="status">Venter på Otto</p>
+            </section>
             <div class="dashboard hvac-climate">
                 <section class="card">
                     <div class="card-header"><h2>Forpigg</h2></div>
