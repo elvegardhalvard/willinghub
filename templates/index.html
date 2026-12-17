@@ -25,6 +25,7 @@
             <section class="card status-alerts" aria-labelledby="statusAlertsTitle">
                 <div class="card-header"><h2 id="statusAlertsTitle">Varsler</h2></div>
                 <div id="statusAlertLive" role="status">
+                    <div id="climateAlerts"></div>
                     <p id="statusAlertEmpty">Venter på batteridata.</p>
                     <p id="statusBatteryCritical" class="status-alert" data-level="critical" hidden><strong>Kritisk</strong> Batteriet er under 15 %.</p>
                     <p id="statusBatteryWarning" class="status-alert" data-level="warning" hidden><strong>Advarsel</strong> Batteriet er under 30 %.</p>
@@ -32,9 +33,9 @@
                 <details>
                     <summary>Eksempler på kommende varsler</summary>
                     <ul>
-                        <li class="status-alert" data-level="critical"><strong>Kritisk</strong> Temperaturen i salongen er under frysepunktet.</li>
+                        
                         <li class="status-alert" data-level="warning"><strong>Advarsel</strong> Solcellepanelet har ikke levert strøm på fire dager.</li>
-                        <li class="status-alert" data-level="warning"><strong>Advarsel</strong> Temperaturen i salongen er nær frysepunktet.</li>
+                        
                         <li class="status-alert" data-level="info"><strong>Info</strong> Lyset i forpiggen har vært på i mer enn ti timer. Har du husket å skru det av?</li>
                         <li class="status-alert" data-level="info"><strong>Info</strong> Værmeldingen sier flere plussgrader i dag. Vurder å skru av varmen.</li>
                     </ul>
@@ -55,19 +56,21 @@
                 </section>
                 <section class="card">
                     <div class="card-header"><h2>Forpigg</h2></div>
-                    <dl class="status-readings">
-                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
-                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    <dl class="status-readings" data-climate="forepeak">
+                        <div><dt>Temperatur</dt><dd data-reading="temperature_c">– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd data-reading="humidity_pct">– %</dd></div>
+                        <div><dt>Sensorbatteri</dt><dd data-reading="battery_pct">– %</dd></div>
                     </dl>
-                    <p class="system-note">Venter på Shelly-sensor</p>
+                    <p class="system-note" data-climate-note>Venter på Shelly-sensor</p>
                 </section>
                 <section class="card">
                     <div class="card-header"><h2>Salong</h2></div>
-                    <dl class="status-readings">
-                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
-                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                    <dl class="status-readings" data-climate="saloon">
+                        <div><dt>Temperatur</dt><dd data-reading="temperature_c">– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd data-reading="humidity_pct">– %</dd></div>
+                        <div><dt>Sensorbatteri</dt><dd data-reading="battery_pct">– %</dd></div>
                     </dl>
-                    <p class="system-note">Venter på Shelly-sensor</p>
+                    <p class="system-note" data-climate-note>Venter på Shelly-sensor</p>
                 </section>
                 <section class="card status-weather">
                     <div class="card-header"><h2>Værmelding</h2></div>
@@ -380,20 +383,29 @@
                 <section class="card">
                     <div class="card-header"><h2>Forpigg</h2></div>
                     <dl class="status-readings" data-climate="forepeak">
-                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
-                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                        <div><dt>Temperatur</dt><dd data-reading="temperature_c">– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd data-reading="humidity_pct">– %</dd></div>
+                        <div><dt>Sensorbatteri</dt><dd data-reading="battery_pct">– %</dd></div>
                     </dl>
-                    <p class="system-note">Venter på Shelly-sensor</p>
+                    <p class="system-note" data-climate-note>Venter på Shelly-sensor</p>
                 </section>
                 <section class="card">
                     <div class="card-header"><h2>Salong</h2></div>
                     <dl class="status-readings" data-climate="saloon">
-                        <div><dt>Temperatur</dt><dd>– °C</dd></div>
-                        <div><dt>Luftfuktighet</dt><dd>– %</dd></div>
+                        <div><dt>Temperatur</dt><dd data-reading="temperature_c">– °C</dd></div>
+                        <div><dt>Luftfuktighet</dt><dd data-reading="humidity_pct">– %</dd></div>
+                        <div><dt>Sensorbatteri</dt><dd data-reading="battery_pct">– %</dd></div>
                     </dl>
-                    <p class="system-note">Venter på Shelly-sensor</p>
+                    <p class="system-note" data-climate-note>Venter på Shelly-sensor</p>
                 </section>
             </div>
+            <section class="card" id="climateHistory">
+                <div class="card-header"><h2>Klimahistorikk</h2></div>
+                <label>Periode <select id="climateHistoryHours"><option value="24">24 timer</option><option value="168">7 dager</option></select></label>
+                <p class="system-note" id="climateHistoryNote">Henter historikk når HVAC åpnes.</p>
+                <div class="chart-container"><h3>Temperatur (°C)</h3><canvas id="climateTemperatureChart"></canvas></div>
+                <div class="chart-container"><h3>Luftfuktighet (%)</h3><canvas id="climateHumidityChart"></canvas></div>
+            </section>
         </section>
 
         <section id="lights-view" class="app-view" data-title="Lys">
