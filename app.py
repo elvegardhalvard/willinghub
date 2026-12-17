@@ -1,5 +1,6 @@
 from flask import Flask, render_template, jsonify, request
 from victron import victron, history
+from shelly_climate import ClimateMonitor, ROOMS
 from maintenance import init_maintenance
 from improvements import init_improvements
 from battery_forecast import battery_forecast
@@ -16,6 +17,7 @@ import time
 app = Flask(__name__)
 init_maintenance(app, history.db_path)
 init_improvements(app, history.db_path)
+climate = ClimateMonitor(history.db_path)
 blue_smart_reading = None
 blue_smart_energy = None
 
@@ -178,6 +180,30 @@ def victron_data():
     return jsonify(data)
 
 
+@app.get("/api/climate")
+def climate_data():
+    response = jsonify(climate.snapshot())
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/api/climate/<room>")
+def climate_room(room):
+    if room not in ROOMS:
+        return jsonify(error="Unknown room"), 404
+    return jsonify(climate.snapshot()[room])
+
+
+@app.get("/api/climate/<room>/history")
+def climate_history(room):
+    if room not in ROOMS:
+        return jsonify(error="Unknown room"), 404
+    hours = request.args.get("hours", 24, type=int)
+    if hours not in (24, 168):
+        return jsonify(error="Use hours=24 or 168"), 400
+    return jsonify(climate.history(room, hours))
+
+
 @app.get("/api/battery-forecast")
 def battery_forecast_data():
     return jsonify(battery_forecast(history.db_path, victron.to_dict()["battery"]))
@@ -221,6 +247,7 @@ if __name__ == "__main__":
             ).start()
 
     threading.Thread(target=history_worker, daemon=True).start()
+    threading.Thread(target=climate.run, args=(app.logger,), daemon=True).start()
 
     app.run(
         host="127.0.0.1",
