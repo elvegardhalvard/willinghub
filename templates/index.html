@@ -96,6 +96,10 @@
                 <button class="menu-tile" type="button" data-view="energy-view">
                     <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 2 4 14h7l-1 8 10-12h-7l.5-8Z" fill="currentColor"/></svg><span>Energi</span><small>Batteri og solcelle</small>
                 </button>
+                <button class="menu-tile" type="button" data-view="shore-power-view">
+                    <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5m-5-14v5m10-5v5M5 8h14v3a7 7 0 0 1-14 0z"/></svg>
+                    <span>Landstrøm</span><small>Smartplugger</small>
+                </button>
                 <button class="menu-tile" type="button" data-view="hvac-view">
                     <svg class="tile-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7m6 14c-2-3 2-4 2-7s-4-4-2-7M2 10l3-3 3 3m0 0 3-3 3 3m0 0 3-3 3 3"/></svg><span>HVAC</span><small>Varme og ventilasjon</small>
                 </button>
@@ -373,6 +377,69 @@
                         <div class="metric"><span class="metric-label">Siste 24 t</span><strong><span id="chargerEnergyDay">–</span> <small>kWh</small></strong></div>
                         <div class="metric"><span class="metric-label">Siste 7 dager</span><strong><span id="chargerEnergyWeek">–</span> <small>kWh</small></strong></div>
                         <div class="metric"><span class="metric-label">Totalt</span><strong><span id="chargerEnergyTotal">–</span> <small>kWh</small></strong></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section id="shore-power-view" class="app-view" data-title="Landstrøm">
+            <h1>Landstrøm</h1>
+            <div class="shore-grid">
+                <section class="card shore-card" data-shore-slot="1">
+                    <div class="card-header">
+                        <div><h2 data-shore-name>Julelys</h2><small class="system-note" data-shore-status role="status">Henter status…</small></div>
+                        <button class="mode-button shore-edit" type="button" data-shore-edit aria-label="Rediger navn">Rediger</button>
+                    </div>
+                    <form class="shore-name-form" data-shore-form hidden>
+                        <label for="shoreName1">Navn på enhet</label>
+                        <input id="shoreName1" name="name" maxlength="60" required>
+                        <div class="shore-actions"><button class="mode-button" type="submit">Lagre</button><button class="mode-button" type="button" data-shore-cancel>Avbryt</button></div>
+                    </form>
+                    <div class="shore-main">
+                        <div><span class="metric-label">Forbruk</span><div class="shore-energy"><strong data-shore-energy>–</strong> <small>kWh</small></div><span class="system-note" data-shore-meter-note></span></div>
+                        <button class="power-button" type="button" data-shore-power aria-pressed="false" aria-label="Slå enheten av eller på" disabled>–</button>
+                    </div>
+                    <div class="shore-footer">
+                        <span class="system-note"><span data-shore-watts>–</span> W nå</span>
+                        <button class="mode-button" type="button" data-shore-reset disabled>Nullstill</button>
+                    </div>
+                </section>
+                <section class="card shore-card" data-shore-slot="2">
+                    <div class="card-header">
+                        <div><h2 data-shore-name>Enhet 2</h2><small class="system-note" data-shore-status role="status">Henter status…</small></div>
+                        <button class="mode-button shore-edit" type="button" data-shore-edit aria-label="Rediger navn">Rediger</button>
+                    </div>
+                    <form class="shore-name-form" data-shore-form hidden>
+                        <label for="shoreName2">Navn på enhet</label>
+                        <input id="shoreName2" name="name" maxlength="60" required>
+                        <div class="shore-actions"><button class="mode-button" type="submit">Lagre</button><button class="mode-button" type="button" data-shore-cancel>Avbryt</button></div>
+                    </form>
+                    <div class="shore-main">
+                        <div><span class="metric-label">Forbruk</span><div class="shore-energy"><strong data-shore-energy>–</strong> <small>kWh</small></div><span class="system-note" data-shore-meter-note></span></div>
+                        <button class="power-button" type="button" data-shore-power aria-pressed="false" aria-label="Slå enheten av eller på" disabled>–</button>
+                    </div>
+                    <div class="shore-footer">
+                        <span class="system-note"><span data-shore-watts>–</span> W nå</span>
+                        <button class="mode-button" type="button" data-shore-reset disabled>Nullstill</button>
+                    </div>
+                </section>
+                <section class="card shore-card" data-shore-slot="3">
+                    <div class="card-header">
+                        <div><h2 data-shore-name>Enhet 3</h2><small class="system-note" data-shore-status role="status">Henter status…</small></div>
+                        <button class="mode-button shore-edit" type="button" data-shore-edit aria-label="Rediger navn">Rediger</button>
+                    </div>
+                    <form class="shore-name-form" data-shore-form hidden>
+                        <label for="shoreName3">Navn på enhet</label>
+                        <input id="shoreName3" name="name" maxlength="60" required>
+                        <div class="shore-actions"><button class="mode-button" type="submit">Lagre</button><button class="mode-button" type="button" data-shore-cancel>Avbryt</button></div>
+                    </form>
+                    <div class="shore-main">
+                        <div><span class="metric-label">Forbruk</span><div class="shore-energy"><strong data-shore-energy>–</strong> <small>kWh</small></div><span class="system-note" data-shore-meter-note></span></div>
+                        <button class="power-button" type="button" data-shore-power aria-pressed="false" aria-label="Slå enheten av eller på" disabled>–</button>
+                    </div>
+                    <div class="shore-footer">
+                        <span class="system-note"><span data-shore-watts>–</span> W nå</span>
+                        <button class="mode-button" type="button" data-shore-reset disabled>Nullstill</button>
                     </div>
                 </section>
             </div>
