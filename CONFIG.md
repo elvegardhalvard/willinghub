@@ -151,3 +151,20 @@ Environment="SHELLY_CHARGER_ID=ENHETENS_ID_FRA_SHELLY"
 ```
 
 Bruk en DHCP-reservasjon. Integrasjonen bruker lokal HTTP (Shelly Gen2/3 RPC) uten autentisering, og kontrollerer enhetens ID før styring. Hold pluggen på et betrodd nett, og Willing Hub privat. Sjekk laderens inngangs-/innkoblingsstrøm mot pluggens spesifikasjoner, og monter bare tørt og egnet. Ingen kommando sendes ved oppstart, bare ved eksplisitt trykk på knappen. `GET /api/charger-plug` viser status. Pluggens energiteller vises i kWh (fra enhetens teller i Wh), ikke som historikk over døgnet. Victron-historikken er uendret.
+
+
+## Landstrøm – tre separate smartplugger
+
+Landstrøm er uavhengig av batteriladerens smartplugg. Konfigurer hver plass lokalt i en egen systemd-drop-in, f.eks. `shore-power.conf`. Første plass er Julelys; to andre plasser kan stå ukonfigurert.
+
+```ini
+[Service]
+Environment="SHELLY_SHORE_1_ADDRESS=PLUGGENS_IPV4"
+Environment="SHELLY_SHORE_1_ID=ENHETENS_ID_FRA_SHELLY"
+# Environment="SHELLY_SHORE_2_ADDRESS=..."
+# Environment="SHELLY_SHORE_2_ID=..."
+# Environment="SHELLY_SHORE_3_ADDRESS=..."
+# Environment="SHELLY_SHORE_3_ID=..."
+```
+
+Bruk `curl http://PLUGGENS_IPV4/shelly` for å lese ID og generasjon (Gen2/3). Gi hver plugg en DHCP-reservasjon. Ikke bruk batteriladerens ID eller adresse på Landstrøm. Navn og energiteller lagres i `data/willing.db`. Nullstilling er lokal i Willing Hub og endrer ikke Shellys egen energiteller; den krever en fersk måling fra pluggen. Før første nullstilling vises pluggens rapporterte totale energi. Hvis pluggen selv nullstiller telleren, videreføres sist registrerte forbruk; eventuelt forbruk mellom siste avlesning og fysisk nullstilling kan ikke gjenskapes. API: `GET /api/shore-power/1`.
