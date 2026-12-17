@@ -712,3 +712,21 @@ body:has(#ai-view.active) #backButton:not([hidden]) {
 #config-view #improvementsForm { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 #config-view #improvementsForm label { flex-basis:100%; }
 #config-view #improvementTitle { flex:1; min-width:0; }
+
+
+/* Landstrøm: compact, touch-friendly smartplug cards. */
+.shore-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:16px; }
+.shore-card .card-header { align-items:flex-start; gap:10px; margin-bottom:14px; }
+.shore-card h2 { overflow-wrap:anywhere; }
+.shore-card .system-note { display:inline-block; margin:4px 0 0; }
+.shore-card .shore-edit { flex:none; min-height:38px; padding:8px 12px; }
+.shore-main { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0 18px; }
+.shore-energy { font-variant-numeric:tabular-nums; margin-top:5px; }
+.shore-energy strong { font-size:clamp(1.6rem,4vw,2.2rem); }
+.shore-energy small { color:var(--text-muted); }
+.shore-main .power-button { min-width:76px; padding:12px 14px; min-height:46px; }
+.shore-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding-top:12px; }
+.shore-card button:disabled { opacity:.45; cursor:not-allowed; }
+.shore-name-form:not([hidden]) { display:grid; gap:9px; padding-bottom:15px; }
+.shore-name-form input { width:100%; min-width:0; box-sizing:border-box; background:rgba(255,255,255,.05); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; font:inherit; }
+.shore-actions { display:flex; gap:8px; }
