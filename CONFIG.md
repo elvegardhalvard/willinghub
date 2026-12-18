@@ -199,3 +199,48 @@ og er ukjent hvis MET ikke leverer timesoppløsning.
 Værdata © Meteorologisk institutt (CC BY 4.0). Se
 https://docs.api.met.no/doc/TermsOfService.html.
 Punktvarselet er ikke et sjøvarsel og erstatter ikke offisielle farevarsler.
+
+### Maritim værside
+
+Hjem → **Vær** (eller Mer vær på Status). Status henter fortsatt bare en liten
+24-timers værmelding. Vær-siden henter 7 døgn fra samme MET-cache, og
+har selvstendige cachede oppslag:
+
+| Kilde | Data | Minste intervall |
+| --- | --- | --- |
+| MET Locationforecast | Temperatur, vind, kast, trykk, tåke, skyer, nedbør | 30 min |
+| MET Oceanforecast | Signifikant bølgehøyde, retning fra, strømretning mot, sjøtemperatur | 30 min |
+| MET Nowcast | Nedbørsintensitet neste to timer | 5 min |
+| MET MetAlerts | Aktive farevarsler som dekker posisjonen, ikke en rute | 10 min |
+| MET Radar | Radar i PNG eller 3-timers GIF | 5 min per område/format |
+| MET Sunrise | Soloppgang/-nedgang | 1 time |
+| Kartverket | Vannstand, prognose og astronomisk tidevann over sjøkartnull | 30 min |
+| Open-Meteo Marine | Separat bølgemodell med periode og dønning (privat, ikke-kommersiell bruk) | 1 time |
+| NOAA Ocean Prediction Center | Østlige Nord-Atlanteren, overflateanalyse med isobarer/fronter | 1 time |
+
+Ekstra API-er: `GET /api/weather?days=7`, `GET /api/marine/<name>`
+(`ocean`, `nowcast`, `waves`, `tide`, `alerts`, `sun`),
+`GET /api/marine/chart/image`, `/api/marine/chart/animation`
+(valgfritt `area` fra hvitelisten), og `/api/marine/chart/pressure`.
+
+Ingen nye Python-avhengigheter. Alle oppslag gjøres server-side, med
+tidsavbrudd, størrelsesgrenser og cache. METs Expires/Last-Modified respekteres.
+Radar og trykkart lastes kun når brukeren åpner dem. GPS/reserveposisjonen
+sendes til de posisjonsbaserte datakildene. Alle grafene er lokal JavaScript,
+og manglende verdier vises som ukjent, ikke null. Farevarsler er ikke en
+bakgrunnstjeneste eller pushvarsel; de kontrolleres når Vær-siden vises.
+
+Trykkgrafen er en **prognose**, ikke et lokalt barometer. Trykkartet er
+en separat NOAA-analyse for østlige Nord-Atlanteren; lenker åpner offisielle
+prognosekart fra Met Office og NOAA. Radaranimasjonen er historisk GIF, ikke
+en prognose eller en styrbar tidslinje. For norske kyststrekninger er det
+også lenke til BarentsWatch Bølgevarsel. MET- og Open-Meteo-bølgemodellene
+kan bruke ulike rutenett og være unøyaktige nær land. Bølgeperioden kommer fra
+Open-Meteo, ikke MET. Kartverkets høyeste/laveste verdi beregnes fra
+tilgjengelige timepunkter og er ikke nøyaktig tidevannsekstrem.
+
+Test: `python -m unittest discover -s tests -p 'test_*weather.py'`.
+Kilder: https://docs.api.met.no/doc/TermsOfService.html,
+https://www.kartverket.no/api-og-data/tidevann-og-vannstandsdata,
+https://open-meteo.com/en/docs/marine-weather-api,
+https://ocean.weather.gov/Atl_tab.php.

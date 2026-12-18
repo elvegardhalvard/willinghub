@@ -6,7 +6,7 @@ const HOME_VIEW = "home-view";
 const STATUS_VIEW = "status-view";
 const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW, "config-view"];
 
-function showView(viewId, updateHash = true) {
+export function showView(viewId, updateHash = true) {
     const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
     const target = document.getElementById(resolvedView) || document.getElementById(STATUS_VIEW);
 
@@ -46,6 +46,7 @@ function showView(viewId, updateHash = true) {
 
 export function initNavigation() {
     initHomeMenu();
+    document.getElementById("weatherDetails")?.addEventListener("click", () => showView("weather-view"));
     initMainPages();
 
     document.getElementById("backButton").addEventListener("click", () => showView(HOME_VIEW));

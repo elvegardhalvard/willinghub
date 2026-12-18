@@ -7,6 +7,7 @@ import { initNavigation } from "./js/navigation.js";
 import { initShorePower } from "./js/shore-power.js";
 import { initChargerPlug } from "./js/shelly-charger.js";
 import { initClimate } from "./js/climate.js";
+import { initMaritimeWeather } from "./js/maritime-weather.js";
 import { initWeather } from "./js/weather.js";
 import { initOtto } from "./js/otto.js";
 import { initHvac } from "./js/hvac.js";
@@ -15,6 +16,7 @@ import { initSailing } from "./js/sailing.js";
 
 initNavigation();
 initWeather();
+initMaritimeWeather();
 startVictronUpdates();
 initModals();
 initAutopilot();

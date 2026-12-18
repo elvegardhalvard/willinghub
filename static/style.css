@@ -768,3 +768,39 @@ body:has(#ai-view.active) #backButton:not([hidden]) {
 #weatherStatus[data-stale="true"] { color: #ffdc87; }
 .status-weather a { color: inherit; }
 @media (max-width: 600px) { .weather-now { grid-template-columns: 1fr; } }
+
+/* Maritime weather page */
+.marine-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.marine-heading h2 { margin-bottom:4px; }
+.marine-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
+.marine-wide { grid-column:1 / -1; }
+.marine-grid .card { min-width:0; }
+.marine-grid .card-header { flex-wrap:wrap; gap:8px; }
+.marine-grid h2, .marine-alerts h2 { margin:0; }
+.marine-link { color:#8ddcf4; font-size:.84rem; }
+.marine-hero { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:14px 0; }
+#marineWeatherIcon { font-size:2.6rem; }
+#marineTemp, #marineWind, #marinePressure { font-size:clamp(1.75rem,6vw,2.65rem); font-variant-numeric:tabular-nums; }
+.marine-hero p { margin:3px 0 0; }
+.marine-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.marine-metrics > div { background:#0a2334; border-radius:10px; padding:10px; overflow-wrap:anywhere; }
+.marine-metrics dt { font-size:.76rem; color:var(--text-muted); }
+.marine-metrics dd { margin:5px 0 0; font-weight:700; font-size:1rem; font-variant-numeric:tabular-nums; }
+.marine-subtitle { font-size:.9rem; margin:18px 0 8px; }
+.marine-chart { display:block; width:100%; height:185px; margin:12px 0; }
+.marine-compass { position:relative; flex:0 0 64px; width:64px; height:64px; display:grid; place-items:center; border:1px solid var(--border); border-radius:50%; color:#87dafb; }
+.marine-compass > span:first-child { position:absolute; top:4px; font-size:.65rem; color:var(--text-muted); }
+#marineWindArrow { display:block; font-size:1.9rem; }
+.marine-map { width:100%; max-height:650px; object-fit:contain; border-radius:10px; background:#0a2334; margin-top:12px; }
+.marine-map[hidden] { display:none; }
+.marine-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.marine-controls select { max-width:100%; border-radius:9px; padding:8px; background:#0a2334; color:var(--text); border:1px solid var(--border); }
+.marine-controls label { color:var(--text-muted); font-size:.82rem; }
+.marine-alerts article { padding:10px; margin:8px 0; border-inline-start:3px solid #ffdc87; border-radius:8px; background:#29313a; }
+.marine-alerts article p { margin:4px 0 0; white-space:pre-line; }
+.marine-grid [data-stale="true"], .marine-alerts [data-stale="true"] { color:#ffdc87; }
+.marine-grid .weather-scroll { max-height:310px; overflow:auto; }
+.marine-grid .weather-table th { position:sticky; top:0; background:#0a2334; }
+.marine-attribution { margin:18px 0; }
+.marine-attribution a { color:inherit; }
+@media (max-width:720px) { .marine-grid { grid-template-columns:minmax(0,1fr); } .marine-heading { align-items:flex-start; } }

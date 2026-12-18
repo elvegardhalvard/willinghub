@@ -82,9 +82,18 @@ def parse_forecast(data):
         timestamp(stamp)  # Validate before caching.
         values = item["data"]["instant"]["details"]
         period = item["data"].get("next_1_hours")
+        extended = period or item["data"].get("next_6_hours")
         rows.append({
             "time": stamp,
             "temperature": values.get("air_temperature"),
+            "pressure": values.get("air_pressure_at_sea_level"),
+            "humidity": values.get("relative_humidity"),
+            "cloud": values.get("cloud_area_fraction"),
+            "fog": values.get("fog_area_fraction"),
+            "precipitation_probability": extended.get("details", {}).get("probability_of_precipitation") if extended else None,
+            "period_hours": 1 if period else (6 if extended else None),
+            "period_precipitation": extended.get("details", {}).get("precipitation_amount") if extended else None,
+            "period_symbol": extended.get("summary", {}).get("symbol_code") if extended else None,
             "wind": values.get("wind_speed"),
             "gust": values.get("wind_speed_of_gust"),
             "direction": values.get("wind_from_direction"),
@@ -116,6 +125,7 @@ class Weather:
         self.opener = opener
         self.clock = clock
         self.lock = threading.Lock()
+        self.position_lock = threading.Lock()
         self.cache = None
         self.location = None
         self.cached_location = None
@@ -126,12 +136,18 @@ class Weather:
         self.error = None
         self.checked_at = None
 
-    def snapshot(self):
-        with self.lock:
+    def current_position(self):
+        with self.position_lock:
             now = self.clock()
             if self.location is None or now >= self.position_until:
                 self.location = self.get_position()
                 self.position_until = now + 60
+            return self.location
+
+    def snapshot(self, days=1):
+        with self.lock:
+            now = self.clock()
+            self.current_position()
             # Location changes only justify a new request after the global
             # minimum interval, and only if the boat moved meaningfully.
             moved = self.cached_location is not None and distance_km(self.location, self.cached_location) >= 5
@@ -141,7 +157,7 @@ class Weather:
                 self._refresh(now)
             rows = [] if self.cache is None else [
                 row for row in self.cache["rows"]
-                if now - 3600 < timestamp(row["time"]) < now + 86400
+                if now - 3600 < timestamp(row["time"]) < now + 86400 * days
             ]
             loc = self.cached_location or self.location
             mismatch = self.cached_location is not None and (
@@ -213,12 +229,13 @@ class Weather:
 
 
 def init_weather(app):
-    from flask import jsonify
+    from flask import jsonify, request
     weather = Weather()
 
     @app.get("/api/weather")
     def weather_data():
-        response = jsonify(weather.snapshot())
+        days = request.args.get("days", 1, type=int)
+        response = jsonify(weather.snapshot(days=7 if days == 7 else 1))
         response.headers["Cache-Control"] = "no-store"
         return response
     return weather
