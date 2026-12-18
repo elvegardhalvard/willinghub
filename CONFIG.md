@@ -202,7 +202,7 @@ Punktvarselet er ikke et sjøvarsel og erstatter ikke offisielle farevarsler.
 
 ### Maritim værside
 
-Hjem → **Vær** (eller Mer vær på Status). Status henter fortsatt bare en liten
+Velg **Vær** i hovednavigasjonen (Status, Hjem, Vær, Config), eller Mer vær på Status. Status henter fortsatt bare en liten
 24-timers værmelding. Vær-siden henter 7 døgn fra samme MET-cache, og
 har selvstendige cachede oppslag:
 

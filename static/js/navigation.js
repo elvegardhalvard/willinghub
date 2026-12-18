@@ -4,7 +4,7 @@ import { showMaintenance } from "./maintenance.js";
 
 const HOME_VIEW = "home-view";
 const STATUS_VIEW = "status-view";
-const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW, "config-view"];
+const MAIN_VIEWS = [STATUS_VIEW, HOME_VIEW, "weather-view", "config-view"];
 
 export function showView(viewId, updateHash = true) {
     const resolvedView = viewId === "gps-view" ? "navigation-view" : viewId;
@@ -134,6 +134,8 @@ function initMainPages() {
             settle(false);
             return;
         }
+        // Horizontal forecast tables and form controls must keep their native gestures.
+        if (event.target.closest?.(".weather-scroll, select, input, textarea")) { gesture = null; return; }
         const from = activeView();
         if (!from || slide || document.querySelector(".modal.active, dialog[open]")) return;
         const touch = event.touches[0];

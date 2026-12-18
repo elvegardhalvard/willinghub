@@ -16,6 +16,7 @@
         <nav id="mainPages" class="main-pages" aria-label="Hovedsider">
             <a href="#status-view" aria-current="page">Status</a>
             <a href="#home-view">Hjem</a>
+            <a href="#weather-view">Vær</a>
             <a href="#config-view">Config</a>
         </nav>
         <p id="pullRefreshHint" class="pull-refresh-hint" aria-hidden="true" hidden></p>
@@ -103,9 +104,6 @@
                 <button class="menu-tile" type="button" data-view="navigation-view">
                     <span class="tile-icon">⌖</span><span>Navigasjon</span><small>Autopilot, GPS og kart</small>
                 </button>
-                <button class="menu-tile" type="button" data-view="weather-view">
-                    <span class="tile-icon" aria-hidden="true">☀︎</span><span>Vær</span><small>Vind, sjø, radar og trykk</small>
-                </button>
                 <button class="menu-tile" type="button" data-view="sailing-view">
                     <span class="tile-icon">◢</span><span>Kryssvinkel</span><small>Finn beste fremdrift mot vinden</small>
                 </button>
@@ -143,6 +141,85 @@
                 <button id="menuOrderButton" class="menu-order-button" type="button" aria-controls="homeMenu" aria-pressed="false">Endre rekkefølge</button>
                 <p id="menuOrderStatus" class="system-note" role="status"></p>
             </div>
+        </section>
+
+        <section id="weather-view" class="app-view" data-title="Vær">
+            <div class="section-heading marine-heading">
+                <div><h2>Vær</h2><p class="system-note" id="marineLocation">Henter båtens posisjon…</p></div>
+                <button class="mode-button" id="marineRefresh" type="button">Oppdater</button>
+            </div>
+            <section class="card marine-alerts">
+                <div class="card-header"><h2>Farevarsler</h2><a class="marine-link" href="https://www.met.no/vaer-og-klima/farevarsler" target="_blank" rel="noopener noreferrer">MET ↗</a></div>
+                <div id="marineAlerts" role="status">Henter farevarsler…</div>
+                <p class="system-note" id="marineAlertStatus"></p>
+            </section>
+            <div class="marine-grid">
+                <section class="card marine-wide">
+                    <div class="card-header"><h2>Værmelding</h2>
+                        <div class="time-selector" id="marineRange"><button type="button" data-days="1" class="active" aria-pressed="true">24 t</button><button type="button" data-days="3" aria-pressed="false">3 døgn</button><button type="button" data-days="7" aria-pressed="false">7 døgn</button></div>
+                    </div>
+                    <div class="marine-hero"><span id="marineWeatherIcon" aria-hidden="true">–</span><div><strong id="marineTemp">– °C</strong><p id="marineWeatherText" class="system-note">–</p></div></div>
+                    <dl class="marine-metrics" id="marineAir"></dl>
+                    <div class="weather-scroll" tabindex="0" aria-label="Værvarsel">
+                        <table class="weather-table"><thead><tr><th>Tid</th><th>Vær</th><th>Temp.</th><th>Vind fra</th><th>Kast</th><th>Nedbør (periode)</th></tr></thead><tbody id="marineForecast"></tbody></table>
+                    </div>
+                    <p class="system-note" id="marineForecastStatus" role="status"></p>
+                    <h3 class="marine-subtitle">Soloppgang og solnedgang</h3>
+                    <dl class="marine-metrics" id="marineSun"></dl>
+                    <p class="system-note" id="marineSunStatus" role="status"></p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Vind</h2></div>
+                    <div class="marine-hero"><div><strong id="marineWind">– kn</strong><p class="system-note" id="marineWindFrom">Fra –</p></div><div class="marine-compass" aria-hidden="true"><span>N</span><span id="marineWindArrow">↑</span></div></div>
+                    <dl class="marine-metrics" id="marineWindMetrics"></dl>
+                    <canvas id="marineWindChart" class="marine-chart" role="img" aria-label="Varslet vind og kast de neste 24 timene i knop"></canvas>
+                    <p class="system-note" id="marineWindStatus" role="status"></p><p class="system-note">Vind fra retningen oppgitt, 10 m over bakken/havet.</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Lufttrykk</h2></div>
+                    <div class="marine-hero"><div><strong id="marinePressure">– hPa</strong><p class="system-note" id="marinePressureTrend">Varsel for neste 3 timer: –</p></div></div>
+                    <canvas id="marinePressureChart" class="marine-chart" role="img" aria-label="Varslet lufttrykk de neste 24 timene i hPa"></canvas>
+                    <p class="system-note" id="marinePressureStatus" role="status"></p><p class="system-note">Varslet trykk ved havnivå. Ikke målt om bord.</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Bølger og strøm</h2><a class="marine-link" href="https://www.barentswatch.no/bolgevarsel/" target="_blank" rel="noopener noreferrer">BarentsWatch ↗</a></div>
+                    <dl class="marine-metrics" id="marineOcean"></dl>
+                    <canvas id="marineWaveChart" class="marine-chart" role="img" aria-label="Varslet signifikant bølgehøyde neste døgn i meter"></canvas>
+                    <p class="system-note" id="marineOceanStatus" role="status">Henter sjøvarsel…</p>
+                    <h3 class="marine-subtitle">Bølgeperiode og dønning</h3>
+                    <dl class="marine-metrics" id="marineWaves"></dl>
+                    <p class="system-note" id="marineWavesStatus" role="status">Henter separat bølgemodell…</p>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Tidevann og vannstand</h2><a class="marine-link" href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener noreferrer">Kartverket ↗</a></div>
+                    <dl class="marine-metrics" id="marineTide"></dl>
+                    <canvas id="marineTideChart" class="marine-chart" role="img" aria-label="Varslet vannstand og astronomisk tidevann i cm over sjøkartnull"></canvas>
+                    <p class="system-note" id="marineTideStatus" role="status">Henter vannstandsvarsel…</p>
+                    <p class="system-note">Over sjøkartnull (cm). Sjekk alltid farvann, sjøkart og oppdatert vannstand.</p>
+                </section>
+                <section class="card marine-wide">
+                    <div class="card-header"><h2>Nedbørsradar</h2><button id="marineRadarFull" type="button" class="mode-button" disabled>Fullskjerm</button></div>
+                    <div class="marine-controls">
+                        <label for="marineRadarArea">Område</label><select id="marineRadarArea"><option value="auto">Automatisk (GPS/havn)</option><option value="eastern_norway">Østlandet</option><option value="western_norway">Vestlandet</option><option value="central_norway">Midt-Norge</option><option value="norway">Norge</option><option value="nordic">Norden</option></select>
+                        <button type="button" id="marineRadarLoad" class="mode-button">Vis radar</button>
+                        <button type="button" id="marineRadarPlay" class="mode-button" aria-pressed="false">Spill siste 3 t</button>
+                    </div>
+                    <img id="marineRadar" class="marine-map" alt="Nedbørsradar fra Meteorologisk institutt" hidden>
+                    <p class="system-note" id="marineRadarStatus" role="status">Lastes bare ved behov for å spare mobildata.</p>
+                    <p class="system-note">Historisk radar, ikke prognose. MET.</p>
+                    <h3 class="marine-subtitle">Nedbør neste to timer</h3>
+                    <p id="marineRainText" role="status">Henter Nowcast…</p>
+                    <canvas id="marineRainChart" class="marine-chart" role="img" aria-label="Varslet nedbør i mm per time neste to timer"></canvas>
+                    <p class="system-note" id="marineRainStatus"></p>
+                </section>
+                <section class="card marine-wide">
+                    <div class="card-header"><h2>Værkart – isobarer og fronter</h2><button id="marineMapFull" type="button" class="mode-button" disabled>Fullskjerm</button></div>
+                    <div class="marine-controls"><button id="marineMapLoad" type="button" class="mode-button">Vis trykkart</button><a class="marine-link" href="https://weather.metoffice.gov.uk/maps-and-charts/surface-pressure" target="_blank" rel="noopener noreferrer">Europa: prognoser og fronter ↗</a><a class="marine-link" href="https://ocean.weather.gov/Atl_tab.php" target="_blank" rel="noopener noreferrer">Atlanterhavet: prognoser ↗</a></div>
+                    <img id="marineMap" class="marine-map" alt="NOAA overflateanalyse for østlige Nord-Atlanteren med høytrykk, lavtrykk, isobarer og fronter" hidden>
+                    <p class="system-note" id="marineMapStatus" role="status">Offentlig analysekart, NOAA Ocean Prediction Center. Se gyldighetstid på kartet.</p>
+                </section>
+            </div>
+            <p class="system-note marine-attribution">Prognoser: Meteorologisk institutt (CC BY 4.0), <a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (bølgemodell), Kartverket (vannstand), NOAA OPC (trykkart). Prognosene gir beslutningsstøtte, ikke en garanti for sikre forhold. Ikke erstatning for offisielle sjøvarsler og navigasjonsutstyr.</p>
         </section>
 
         <section id="config-view" class="app-view" data-title="Config">
@@ -209,89 +286,6 @@
             </section>
         </section>
         </div>
-
-        <section id="weather-view" class="app-view" data-title="Vær">
-            <div class="section-heading marine-heading">
-                <div><h2>Vær</h2><p class="system-note" id="marineLocation">Henter båtens posisjon…</p></div>
-                <button class="mode-button" id="marineRefresh" type="button">Oppdater</button>
-            </div>
-            <section class="card marine-alerts">
-                <div class="card-header"><h2>Farevarsler</h2><a class="marine-link" href="https://www.met.no/vaer-og-klima/farevarsler" target="_blank" rel="noopener noreferrer">MET ↗</a></div>
-                <div id="marineAlerts" role="status">Henter farevarsler…</div>
-                <p class="system-note" id="marineAlertStatus"></p>
-            </section>
-            <div class="marine-grid">
-                <section class="card marine-wide">
-                    <div class="card-header"><h2>Værmelding</h2>
-                        <div class="time-selector" id="marineRange"><button type="button" data-days="1" class="active" aria-pressed="true">24 t</button><button type="button" data-days="3" aria-pressed="false">3 døgn</button><button type="button" data-days="7" aria-pressed="false">7 døgn</button></div>
-                    </div>
-                    <div class="marine-hero"><span id="marineWeatherIcon" aria-hidden="true">–</span><div><strong id="marineTemp">– °C</strong><p id="marineWeatherText" class="system-note">–</p></div></div>
-                    <dl class="marine-metrics" id="marineAir"></dl>
-                    <div class="weather-scroll" tabindex="0" aria-label="Værvarsel">
-                        <table class="weather-table"><thead><tr><th>Tid</th><th>Vær</th><th>Temp.</th><th>Vind fra</th><th>Kast</th><th>Nedbør (periode)</th></tr></thead><tbody id="marineForecast"></tbody></table>
-                    </div>
-                    <p class="system-note" id="marineForecastStatus" role="status"></p>
-                </section>
-                <section class="card">
-                    <div class="card-header"><h2>Vind</h2></div>
-                    <div class="marine-hero"><div><strong id="marineWind">– kn</strong><p class="system-note" id="marineWindFrom">Fra –</p></div><div class="marine-compass" aria-hidden="true"><span>N</span><span id="marineWindArrow">↑</span></div></div>
-                    <dl class="marine-metrics" id="marineWindMetrics"></dl>
-                    <canvas id="marineWindChart" class="marine-chart" role="img" aria-label="Varslet vind og kast de neste 24 timene i knop"></canvas>
-                    <p class="system-note" id="marineWindStatus" role="status"></p><p class="system-note">Vind fra retningen oppgitt, 10 m over bakken/havet.</p>
-                </section>
-                <section class="card">
-                    <div class="card-header"><h2>Lufttrykk</h2></div>
-                    <div class="marine-hero"><div><strong id="marinePressure">– hPa</strong><p class="system-note" id="marinePressureTrend">Varsel for neste 3 timer: –</p></div></div>
-                    <canvas id="marinePressureChart" class="marine-chart" role="img" aria-label="Varslet lufttrykk de neste 24 timene i hPa"></canvas>
-                    <p class="system-note" id="marinePressureStatus" role="status"></p><p class="system-note">Varslet trykk ved havnivå. Ikke målt om bord.</p>
-                </section>
-                <section class="card">
-                    <div class="card-header"><h2>Bølger og strøm</h2><a class="marine-link" href="https://www.barentswatch.no/bolgevarsel/" target="_blank" rel="noopener noreferrer">BarentsWatch ↗</a></div>
-                    <dl class="marine-metrics" id="marineOcean"></dl>
-                    <canvas id="marineWaveChart" class="marine-chart" role="img" aria-label="Varslet signifikant bølgehøyde neste døgn i meter"></canvas>
-                    <p class="system-note" id="marineOceanStatus" role="status">Henter sjøvarsel…</p>
-                    <h3 class="marine-subtitle">Bølgeperiode og dønning</h3>
-                    <dl class="marine-metrics" id="marineWaves"></dl>
-                    <p class="system-note" id="marineWavesStatus" role="status">Henter separat bølgemodell…</p>
-                </section>
-                <section class="card">
-                    <div class="card-header"><h2>Tidevann og vannstand</h2><a class="marine-link" href="https://www.kartverket.no/til-sjos/se-havniva" target="_blank" rel="noopener noreferrer">Kartverket ↗</a></div>
-                    <dl class="marine-metrics" id="marineTide"></dl>
-                    <canvas id="marineTideChart" class="marine-chart" role="img" aria-label="Varslet vannstand og astronomisk tidevann i cm over sjøkartnull"></canvas>
-                    <p class="system-note" id="marineTideStatus" role="status">Henter vannstandsvarsel…</p>
-                    <p class="system-note">Over sjøkartnull (cm). Sjekk alltid farvann, sjøkart og oppdatert vannstand.</p>
-                </section>
-                <section class="card marine-wide">
-                    <div class="card-header"><h2>Nedbør neste to timer</h2></div>
-                    <p id="marineRainText" role="status">Henter Nowcast…</p>
-                    <canvas id="marineRainChart" class="marine-chart" role="img" aria-label="Varslet nedbør i mm per time neste to timer"></canvas>
-                    <p class="system-note" id="marineRainStatus"></p>
-                </section>
-                <section class="card marine-wide">
-                    <div class="card-header"><h2>Nedbørsradar</h2><button id="marineRadarFull" type="button" class="mode-button" disabled>Fullskjerm</button></div>
-                    <div class="marine-controls">
-                        <label for="marineRadarArea">Område</label><select id="marineRadarArea"><option value="auto">Automatisk (GPS/havn)</option><option value="eastern_norway">Østlandet</option><option value="western_norway">Vestlandet</option><option value="central_norway">Midt-Norge</option><option value="norway">Norge</option><option value="nordic">Norden</option></select>
-                        <button type="button" id="marineRadarLoad" class="mode-button">Vis radar</button>
-                        <button type="button" id="marineRadarPlay" class="mode-button" aria-pressed="false">Spill siste 3 t</button>
-                    </div>
-                    <img id="marineRadar" class="marine-map" alt="Nedbørsradar fra Meteorologisk institutt" hidden>
-                    <p class="system-note" id="marineRadarStatus" role="status">Lastes bare ved behov for å spare mobildata.</p>
-                    <p class="system-note">Historisk radar, ikke prognose. MET.</p>
-                </section>
-                <section class="card marine-wide">
-                    <div class="card-header"><h2>Værkart – isobarer og fronter</h2><button id="marineMapFull" type="button" class="mode-button" disabled>Fullskjerm</button></div>
-                    <div class="marine-controls"><button id="marineMapLoad" type="button" class="mode-button">Vis trykkart</button><a class="marine-link" href="https://weather.metoffice.gov.uk/maps-and-charts/surface-pressure" target="_blank" rel="noopener noreferrer">Europa: prognoser og fronter ↗</a><a class="marine-link" href="https://ocean.weather.gov/Atl_tab.php" target="_blank" rel="noopener noreferrer">Atlanterhavet: prognoser ↗</a></div>
-                    <img id="marineMap" class="marine-map" alt="NOAA overflateanalyse for østlige Nord-Atlanteren med høytrykk, lavtrykk, isobarer og fronter" hidden>
-                    <p class="system-note" id="marineMapStatus" role="status">Offentlig analysekart, NOAA Ocean Prediction Center. Se gyldighetstid på kartet.</p>
-                </section>
-                <section class="card marine-wide">
-                    <div class="card-header"><h2>Soloppgang og solnedgang</h2></div>
-                    <dl class="marine-metrics" id="marineSun"></dl>
-                    <p class="system-note" id="marineSunStatus" role="status"></p>
-                </section>
-            </div>
-            <p class="system-note marine-attribution">Prognoser: Meteorologisk institutt (CC BY 4.0), <a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (bølgemodell), Kartverket (vannstand), NOAA OPC (trykkart). Prognosene gir beslutningsstøtte, ikke en garanti for sikre forhold. Ikke erstatning for offisielle sjøvarsler og navigasjonsutstyr.</p>
-        </section>
 
         <section id="navigation-view" class="app-view" data-title="Navigasjon">
             <div class="section-heading"><p class="eyebrow">STYRING</p><h2>Navigasjon</h2></div>

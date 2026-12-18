@@ -544,9 +544,9 @@ footer { max-width: 1200px; display: flex; justify-content: space-between; margi
 
 .main-pages {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
-    max-width: 320px;
+    max-width: 400px;
     margin: 0 auto 16px;
     padding: 4px;
     border: 1px solid var(--border);
@@ -597,7 +597,6 @@ body.is-main-page { touch-action: pan-y pinch-zoom; overflow-x: clip; }
 .status-alert[data-level="warning"] { --alert-color: #ffdc87; --alert-bg: #3b342b; }
 .status-alert[data-level="info"] { --alert-color: #9be5ba; --alert-bg: #193936; }
 
-.main-pages { grid-template-columns: repeat(3, 1fr); }
 body.is-main-page { overscroll-behavior-y: contain; }
 .pull-refresh-hint { text-align: center; color: var(--accent-light); font-size: .85rem; margin: 0 0 8px; }
 .config-card + .config-card { margin-top: 14px; }
@@ -799,7 +798,7 @@ body:has(#ai-view.active) #backButton:not([hidden]) {
 .marine-alerts article { padding:10px; margin:8px 0; border-inline-start:3px solid #ffdc87; border-radius:8px; background:#29313a; }
 .marine-alerts article p { margin:4px 0 0; white-space:pre-line; }
 .marine-grid [data-stale="true"], .marine-alerts [data-stale="true"] { color:#ffdc87; }
-.marine-grid .weather-scroll { max-height:310px; overflow:auto; }
+.marine-grid .weather-scroll { max-height:310px; overflow:auto; touch-action:pan-x pan-y pinch-zoom; }
 .marine-grid .weather-table th { position:sticky; top:0; background:#0a2334; }
 .marine-attribution { margin:18px 0; }
 .marine-attribution a { color:inherit; }
