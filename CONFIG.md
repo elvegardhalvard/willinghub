@@ -173,3 +173,29 @@ Bruk `curl http://PLUGGENS_IPV4/shelly` for å lese ID og generasjon (Gen2/3). G
 ## eeese Otto – lokal Tuya-integrasjon
 
 Installer TinyTuya i Willing Hub sitt eksisterende venv (`venv/bin/pip install tinytuya==1.22.0`). Bruk en lokal, root-beskyttet EnvironmentFile med `OTTO_ADDRESS`, `OTTO_DEVICE_ID` og `OTTO_LOCAL_KEY`; aldri legg nøkkelen i Git eller logger. Bruk en DHCP-reservasjon. Otto bruker Tuya 3.3. API `GET /api/otto` viser status og `POST /api/otto` tar én verifisert innstilling per JSON-objekt. DP 1 av/på; 2 ønsket RH (25–80 % i steg 5); 6 målt RH; 8 spjeld; 16 barnesikring; 17 timer (cancel/1h/2h/3h); 19 feil. DP 5 vises uten styring, og DP 10 (ionisering) endres ikke. Ingen automatiske startkommandoer sendes. Sørg for at bruk og plassering om bord er i samsvar med apparatets bruksanvisning, inkludert krav til romstørrelse, ventilasjon og kuldemedium.
+
+## Værmelding
+
+Status-kortet henter punktvarsel fra MET Locationforecast 2.0 via Pi-en
+(`GET /api/weather`). Det bruker fersk GPS-fix fra lokal gpsd (127.0.0.1:2947)
+hvis tilgjengelig, ellers Aker Brygge Marina. Reserveposisjonen er kun til
+værmelding og brukes ikke til ankeralarm eller navigasjon.
+
+Valgfrie miljøvariabler i systemd-konfigurasjonen:
+- `WEATHER_LAT` og `WEATHER_LON`: desimalgrader for en annen reserveposisjon.
+- `WEATHER_LOCATION`: navn på reserveposisjonen.
+- `WEATHER_USER_AGENT`: identifiserende User-Agent med prosjekt-URL eller kontakt.
+
+Pi-en sender avrundede posisjonskoordinater til MET når værkortet brukes.
+Den mellomlagrer varselet i minnet, overholder Expires og bruker
+If-Modified-Since for samme posisjon. Normalt går det minst 30 minutter mellom
+vellykkede oppslag; ved vesentlig posisjonsendring kan den hente nytt varsel
+etter denne perioden. Ved nettfeil vises eventuelle gamle data med advarsel.
+Mellomlageret overlever ikke omstart. Oppdater-knappen leser serverens cache
+og overstyrer ikke METs intervall. Vindretning er retningen vinden kommer fra;
+vindkast er bare tilgjengelig når MET leverer verdien. Nedbør vises per time
+og er ukjent hvis MET ikke leverer timesoppløsning.
+
+Værdata © Meteorologisk institutt (CC BY 4.0). Se
+https://docs.api.met.no/doc/TermsOfService.html.
+Punktvarselet er ikke et sjøvarsel og erstatter ikke offisielle farevarsler.

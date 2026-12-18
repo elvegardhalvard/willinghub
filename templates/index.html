@@ -72,9 +72,31 @@
                     </dl>
                     <p class="system-note" data-climate-note>Venter på Shelly-sensor</p>
                 </section>
-                <section class="card status-weather">
-                    <div class="card-header"><h2>Værmelding</h2></div>
-                    <p class="system-note">Værmelding for båtens posisjon krever GPS og internett.</p>
+                <section class="card status-weather" aria-labelledby="weatherTitle">
+                    <div class="card-header">
+                        <h2 id="weatherTitle">Værmelding</h2>
+                        <button type="button" class="mode-button weather-refresh" id="weatherRefresh">Oppdater</button>
+                    </div>
+                    <p class="system-note" id="weatherLocation">Henter posisjon…</p>
+                    <div class="weather-now" id="weatherNow" hidden>
+                        <div class="weather-main"><span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp">– °C</strong><div id="weatherDescription"></div></div></div>
+                        <dl class="weather-metrics">
+                            <div><dt>Vind fra</dt><dd id="weatherWind">–</dd></div>
+                            <div><dt>Vindkast</dt><dd id="weatherGust">–</dd></div>
+                            <div><dt>Nedbør neste time</dt><dd id="weatherRain">–</dd></div>
+                        </dl>
+                    </div>
+                    <div id="weatherHourly" hidden>
+                        <h3>Neste 24 timer</h3>
+                        <div class="weather-scroll" tabindex="0" aria-label="Timevarsel, bla vannrett">
+                            <table class="weather-table">
+                                <thead><tr><th scope="col">Tid</th><th scope="col">Vær</th><th scope="col">Temp.</th><th scope="col">Vind fra</th><th scope="col">Kast</th><th scope="col">Nedbør</th></tr></thead>
+                                <tbody id="weatherRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="system-note" id="weatherStatus" role="status">Henter værmelding…</p>
+                    <p class="system-note">Værvarsel fra <a href="https://www.met.no/" target="_blank" rel="noopener noreferrer">Meteorologisk institutt</a>. Ikke observasjoner eller sjøvarsel.</p>
                 </section>
             </div>
         </section>
