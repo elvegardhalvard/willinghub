@@ -3,7 +3,8 @@ from victron import victron, history
 from shelly_charger import init_charger_plug
 from shore_power import init_shore_power
 from otto_dehumidifier import init_otto
-from weather import init_weather
+from willinghub_gps import GPSMonitor
+from weather import init_weather, position_from_monitor
 from maritime_weather import init_maritime_weather
 from shelly_climate import ClimateMonitor, ROOMS
 from maintenance import init_maintenance
@@ -23,7 +24,8 @@ app = Flask(__name__)
 init_charger_plug(app)
 init_shore_power(app, history.db_path)
 init_otto(app)
-weather = init_weather(app)
+gps = GPSMonitor()
+weather = init_weather(app, get_position=lambda: position_from_monitor(gps))
 init_maritime_weather(app, weather)
 init_maintenance(app, history.db_path)
 init_improvements(app, history.db_path)
@@ -190,6 +192,13 @@ def victron_data():
     return jsonify(data)
 
 
+@app.get("/api/gps")
+def gps_data():
+    response = jsonify(gps.snapshot())
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/api/climate")
 def climate_data():
     response = jsonify(climate.snapshot())
@@ -256,6 +265,7 @@ if __name__ == "__main__":
                 target=victron_ble_worker, args=(address, key, update), daemon=True
             ).start()
 
+    threading.Thread(target=gps.run, daemon=True, name="gpsd").start()
     threading.Thread(target=history_worker, daemon=True).start()
     threading.Thread(target=climate.run, args=(app.logger,), daemon=True).start()
 

@@ -47,6 +47,7 @@ export function initWeather() {
         const rows = (data.forecast || []).filter(row => Date.parse(row.time) + 3600000 > Date.now());
         el("weatherLocation").textContent = location.source === "gps"
             ? "GPS · " + location.latitude.toFixed(4) + "°, " + location.longitude.toFixed(4) + "°"
+            : location.source === "gps_last" ? "Siste GPS-posisjon · " + location.latitude.toFixed(4) + "°, " + location.longitude.toFixed(4) + "°"
             : location.name + " · reserveposisjon (uten GPS)";
         el("weatherNow").hidden = !rows.length;
         const status = el("weatherStatus");

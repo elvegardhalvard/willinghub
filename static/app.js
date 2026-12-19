@@ -9,12 +9,14 @@ import { initChargerPlug } from "./js/shelly-charger.js";
 import { initClimate } from "./js/climate.js";
 import { initMaritimeWeather } from "./js/maritime-weather.js";
 import { initWeather } from "./js/weather.js";
+import { initGPS } from "./js/gps.js";
 import { initOtto } from "./js/otto.js";
 import { initHvac } from "./js/hvac.js";
 import { initLights } from "./js/lights.js";
 import { initSailing } from "./js/sailing.js";
 
 initNavigation();
+initGPS();
 initWeather();
 initMaritimeWeather();
 startVictronUpdates();

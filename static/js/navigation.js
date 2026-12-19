@@ -16,11 +16,6 @@ export function showView(viewId, updateHash = true) {
         view.classList.toggle("active", view === target);
     });
 
-    if (target.id === "navigation-view") {
-        const map = document.getElementById("gpsMap");
-        if (!map.hasAttribute("src")) map.src = map.dataset.src;
-    }
-
     if (target.id === "anchor-view") showAnchorAlarm();
     if (target.id === "maintenance-view") showMaintenance();
 

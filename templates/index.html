@@ -53,7 +53,8 @@
                 </section>
                 <section class="card">
                     <div class="card-header"><h2>Posisjon</h2></div>
-                    <p class="system-note">Venter på GPS fra Garmin</p>
+                    <p id="statusGpsCoordinates">—</p>
+                    <p id="statusGpsNote" class="system-note">Venter på GPS fra Garmin</p>
                 </section>
                 <section class="card">
                     <div class="card-header"><h2>Forpigg</h2></div>
@@ -307,21 +308,24 @@
             <section class="card">
                 <div class="card-header">
                     <div><span class="card-kicker">GARMIN GPSMAP 723</span><h2>Koordinater</h2></div>
-                    <span class="status-pill">Venter på tilkobling</span>
+                    <span id="gpsStatus" class="status-pill" data-gps-state="unavailable">Venter på GPS</span>
                 </div>
                 <div class="zone-list">
-                        <div><span class="metric-label">Breddegrad</span><strong>—</strong></div>
-                        <div><span class="metric-label">Lengdegrad</span><strong>—</strong></div>
-                        <div><span class="metric-label">Fart over grunn</span><strong>—</strong></div>
-                        <div><span class="metric-label">Kurs over grunn</span><strong>—</strong></div>
+                        <div><span class="metric-label">Breddegrad</span><strong id="gpsLat">—</strong></div>
+                        <div><span class="metric-label">Lengdegrad</span><strong id="gpsLon">—</strong></div>
+                        <div><span class="metric-label">Fart over grunn</span><strong id="gpsSpeed">—</strong></div>
+                        <div><span class="metric-label">Kurs over grunn</span><strong id="gpsCourse">—</strong></div>
+                        <div><span class="metric-label">GPS-fiks</span><strong id="gpsFix">—</strong></div>
+                        <div><span class="metric-label">Satellitter (i bruk / synlige)</span><strong id="gpsSatellites">—</strong></div>
+                        <div><span class="metric-label">HDOP</span><strong id="gpsHdop">—</strong></div>
+                        <div><span class="metric-label">Estimert horisontal feil</span><strong id="gpsError">—</strong></div>
                 </div>
-                <p class="system-note">Posisjon, fart og kurs blir tilgjengelig når Pi mottar NMEA 0183-data fra Garmin.</p>
+                <p id="gpsNote" class="system-note" role="status">Venter på GPS-data.</p>
             </section>
             <section class="card">
-                <div class="card-header"><h2>Kart</h2></div>
-                <iframe id="gpsMap" class="gps-map" title="Kart over Oslofjorden"
-                    data-src="https://www.openstreetmap.org/export/embed.html?bbox=10.17%2C59.32%2C10.95%2C60.02&amp;layer=mapnik"></iframe>
-                <p class="system-note">Kartet krever internett. Båtmarkøren venter på GPS-data fra Garmin.</p>
+                <div class="card-header"><h2>Kart</h2><button type="button" id="gpsMapRefresh" class="mode-button" disabled>Vis posisjon</button></div>
+                <iframe id="gpsMap" class="gps-map" title="Kart over GPS-posisjon" hidden referrerpolicy="no-referrer"></iframe>
+                <p id="gpsMapNote" class="system-note">Vis siste kjente GPS-posisjon på kartet ved behov. Kartet krever internett og oppdateres manuelt.</p>
             </section>
         </section>
 
@@ -360,9 +364,10 @@
 
         <section id="anchor-view" class="app-view" data-title="Ankeralarm">
             <h1>Ankeralarm</h1>
+            <p class="system-note">Kun demo – ikke en aktiv ankeralarm. GPS-overvåking og alarmlyd er ikke koblet til denne versjonen.</p>
             <section class="card anchor-card">
                 <div class="anchor-actions">
-                    <button id="anchorSet" class="light-tile anchor-action" type="button" disabled>Sett posisjon</button>
+                    <button id="anchorSet" class="light-tile anchor-action" type="button" disabled>Sett posisjon (demo)</button>
                     <button id="anchorOptions" class="light-tile anchor-action" type="button" aria-haspopup="dialog">Velg varsling</button>
                 </div>
                 <label id="anchorRadiusRow" class="slider-row" for="anchorRadius" hidden>

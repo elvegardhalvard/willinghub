@@ -177,9 +177,10 @@ Installer TinyTuya i Willing Hub sitt eksisterende venv (`venv/bin/pip install t
 ## Værmelding
 
 Status-kortet henter punktvarsel fra MET Locationforecast 2.0 via Pi-en
-(`GET /api/weather`). Det bruker fersk GPS-fix fra lokal gpsd (127.0.0.1:2947)
-hvis tilgjengelig, ellers Aker Brygge Marina. Reserveposisjonen er kun til
-værmelding og brukes ikke til ankeralarm eller navigasjon.
+(`GET /api/weather`). Det bruker den felles GPS-tjenesten, enten fersk GPS-fiks
+eller siste kjente posisjon i minnet dersom Garmin er slått av. Hvis ingen
+GPS-fiks er mottatt siden Willing Hub startet, brukes Aker Brygge Marina.
+Reserveposisjonen er kun til værmelding og brukes ikke til ankeralarm eller navigasjon.
 
 Valgfrie miljøvariabler i systemd-konfigurasjonen:
 - `WEATHER_LAT` og `WEATHER_LON`: desimalgrader for en annen reserveposisjon.
@@ -244,3 +245,20 @@ Kilder: https://docs.api.met.no/doc/TermsOfService.html,
 https://www.kartverket.no/api-og-data/tidevann-og-vannstandsdata,
 https://open-meteo.com/en/docs/marine-weather-api,
 https://ocean.weather.gov/Atl_tab.php.
+
+
+## Garmin GPSMAP 723 via GPSD
+
+GPSD eier adapteren og lytter lokalt på 127.0.0.1:2947. Bruk NMEA Standard
+(4800 baud, 8N1). Bekreftet kobling for Waveshare-adapteren: Garmin blå til RB,
+grå til RA; utgangene TA/TB er ubrukte. GPSD er konfigurert separat.
+Ingen ekstra Python-pakker eller tilgang til serieport i Willing Hub.
+
+`GET /api/gps` viser siste gyldige posisjon og tidspunkt, `fresh` og
+`status` (connected <=5 s, delayed <=15 s, lost >15 s, searching ved
+manglende fiks eller unavailable før første måling). Duplikater av samme
+GPS-tid oppdaterer ikke alderen; fersk GPS-tid krever riktig systemklokke.
+Siste kjente posisjon ligger i RAM, ikke på disk. Fart og kurs vises bare
+for ferske data; kurs skjules under ca. 0,5 knop. Kartet lastes kun ved
+trykk på Vis posisjon og er et manuelt øyeblikksbilde (OpenStreetMap mottar
+koordinatene ved trykk). Ankeralarmen på denne branchen er fortsatt en demo.

@@ -147,6 +147,9 @@ class ProductCache:
     def get(self, target, loc):
         with self.lock:
             now = self.clock()
+            if (self.loc is not None and loc is not None and distance_km(self.loc, loc) < self.move_km
+                    and {self.loc[3], loc[3]} == {"gps", "gps_last"}):
+                self.loc = (*self.loc[:2], *loc[2:])
             moved = self.loc is not None and loc is not None and (
                 distance_km(self.loc, loc) >= self.move_km or self.loc[3] != loc[3]
             )

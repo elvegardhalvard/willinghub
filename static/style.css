@@ -803,3 +803,12 @@ body:has(#ai-view.active) #backButton:not([hidden]) {
 .marine-attribution { margin:18px 0; }
 .marine-attribution a { color:inherit; }
 @media (max-width:720px) { .marine-grid { grid-template-columns:minmax(0,1fr); } .marine-heading { align-items:flex-start; } }
+
+/* GPS status, never present an old fix as live. */
+[data-gps-state="connected"] { color: #9be5ba; }
+[data-gps-state="delayed"], [data-gps-state="searching"] { color: #ffdc87; }
+[data-gps-state="lost"] { color: #ff9898; }
+[data-gps-state="unavailable"] { color: var(--text-muted); }
+#gpsMap[hidden] { display: none; }
+#statusGpsCoordinates { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin: 0 0 6px; }
+#gpsLat, #gpsLon { display: block; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

@@ -35,7 +35,7 @@ function status(id, result, extra = "") {
     if (result.checked_at) parts.push("Hentet " + fmt.format(new Date(result.checked_at * 1000)));
     if (result.location) {
         const loc = result.location;
-        parts.push(loc[3] === "gps" ? "GPS " + loc[0] + "°, " + loc[1] + "°" : loc[2] + " (reserveposisjon)");
+        parts.push(loc[3] === "gps" ? "GPS " + loc[0] + "°, " + loc[1] + "°" : loc[3] === "gps_last" ? "Siste GPS-posisjon " + loc[0] + "°, " + loc[1] + "°" : loc[2] + " (reserveposisjon)");
     }
     if (extra) parts.push(extra);
     set(id, parts.join(" · ") || "Ingen data tilgjengelig");
@@ -130,7 +130,7 @@ export function initMaritimeWeather() {
     function showForecast(data) {
         forecast = data;
         const loc=data.location;
-        set("marineLocation",loc.source==="gps" ? "GPS · "+loc.latitude+"°, "+loc.longitude+"°" : loc.name+" · reserveposisjon");
+        set("marineLocation",loc.source==="gps" ? "GPS · "+loc.latitude+"°, "+loc.longitude+"°" : loc.source==="gps_last" ? "Siste GPS-posisjon · "+loc.latitude+"°, "+loc.longitude+"°" : loc.name+" · reserveposisjon");
         const all=upcoming(data.forecast,168);
         const rows24=upcoming(data.forecast,24);
         const now=nearest(rows24)||{};

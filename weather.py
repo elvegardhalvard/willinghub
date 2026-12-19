@@ -60,6 +60,18 @@ def position():
     fix = gps_position()
     if fix is not None:
         return (*fix, "GPS", "gps")
+    return fallback_position()
+
+
+def position_from_monitor(monitor):
+    fix = monitor.snapshot()
+    if fix["lat"] is not None and fix["lon"] is not None:
+        lat, lon = coordinates(fix["lat"], fix["lon"])
+        return (lat, lon, "GPS", "gps") if fix["fresh"] else (lat, lon, "Siste GPS-posisjon", "gps_last")
+    return fallback_position()
+
+
+def fallback_position():
     try:
         lat, lon = coordinates(os.getenv("WEATHER_LAT", DEFAULT_POSITION[0]),
                                os.getenv("WEATHER_LON", DEFAULT_POSITION[1]))
@@ -151,6 +163,9 @@ class Weather:
             # Location changes only justify a new request after the global
             # minimum interval, and only if the boat moved meaningfully.
             moved = self.cached_location is not None and distance_km(self.location, self.cached_location) >= 5
+            # Turning the plotter off does not invalidate a forecast for the same area.
+            if self.cached_location is not None and not moved and {self.location[3], self.cached_location[3]} == {"gps", "gps_last"}:
+                self.cached_location = (*self.cached_location[:2], *self.location[2:])
             source_changed = self.cached_location is not None and self.location[3] != self.cached_location[3]
             due = self.cache is None or now >= self.expires or moved or source_changed
             if due and now >= self.next_attempt:
@@ -228,9 +243,9 @@ class Weather:
                 self.next_attempt = now + RETRY_DELAY
 
 
-def init_weather(app):
+def init_weather(app, get_position=position):
     from flask import jsonify, request
-    weather = Weather()
+    weather = Weather(get_position=get_position)
 
     @app.get("/api/weather")
     def weather_data():
