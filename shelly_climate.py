@@ -1,5 +1,4 @@
 """Local Shelly BLU H&T (BTHome v2) receiver and climate history."""
-import asyncio
 import os
 import sqlite3
 import threading
@@ -79,6 +78,7 @@ class ClimateMonitor:
                     and tick - previous["tick"] < FRESH_SECONDS):
                 return
             self.readings[room] = dict(reading, timestamp=now, tick=tick)
+        return True
 
     def snapshot(self, tick=None):
         tick = time.monotonic() if tick is None else tick
@@ -136,31 +136,12 @@ class ClimateMonitor:
         return [dict(zip(("timestamp", "temperature_c", "humidity_pct", "battery_pct"), row))
                 for row in rows]
 
-    def run(self, logger):
+    def record_worker(self, stop_event, logger):
         if not self.addresses:
-            logger.info("Shelly: ingen sensoradresser konfigurert")
             return
-
-        async def scan():
-            from bleak import BleakScanner
-
-            def callback(device, advertisement):
-                data = advertisement.service_data.get(BTHOME_UUID)
-                if data is not None:
-                    self.receive(device.address, data)
-
-            async with BleakScanner(detection_callback=callback):
-                logger.info("Shelly: BLE-lytter startet")
-                while True:
-                    try:
-                        await asyncio.to_thread(self.record)
-                    except sqlite3.Error:
-                        logger.exception("Shelly: kunne ikke lagre klimahistorikk")
-                    await asyncio.sleep(10)
-
-        while True:
+        while not stop_event.is_set():
             try:
-                asyncio.run(scan())
-            except Exception:
-                logger.exception("Shelly: BLE-lytter feilet; prøver igjen om 15 sekunder")
-                time.sleep(15)
+                self.record()
+            except sqlite3.Error:
+                logger.exception("Shelly: kunne ikke lagre klimahistorikk")
+            stop_event.wait(10)

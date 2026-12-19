@@ -4,6 +4,7 @@ from shelly_charger import init_charger_plug
 from shore_power import init_shore_power
 from otto_dehumidifier import init_otto
 from willinghub_gps import GPSMonitor
+from willinghub_ble import BLEMonitor
 from weather import init_weather, position_from_monitor
 from maritime_weather import init_maritime_weather
 from shelly_climate import ClimateMonitor, ROOMS
@@ -11,10 +12,9 @@ from maintenance import init_maintenance
 from improvements import init_improvements
 from battery_forecast import battery_forecast
 from willing_ai.routes import init_ai
-import os
 import sqlite3
 import subprocess
-import sys
+import signal
 from pathlib import Path
 import json
 import threading
@@ -34,35 +34,6 @@ blue_smart_reading = None
 blue_smart_energy = None
 
 
-def victron_ble_worker(address, key, update_function):
-
-    process = subprocess.Popen(
-        [
-            str(Path(sys.executable).parent / "victron-ble"),
-            "read",
-            f"{address}@{key}"
-        ],
-        stdout=subprocess.PIPE,
-        text=True
-    )
-
-    for line in process.stdout:
-
-        try:
-            message = json.loads(line)
-
-            payload = message["payload"]
-
-            update_function(payload)
-
-        except (
-            json.JSONDecodeError,
-            KeyError,
-            TypeError
-        ):
-            pass
-
-
 def update_blue_smart(payload):
     global blue_smart_reading
 
@@ -76,6 +47,13 @@ def update_blue_smart(payload):
         "state": payload.get("charge_state"),
         "error": payload.get("charger_error"),
     })
+
+
+ble = BLEMonitor({
+    "SMARTSHUNT": victron.update_battery_from_payload,
+    "SMARTSOLAR": victron.update_solar_from_payload,
+    "BLUE_SMART": update_blue_smart,
+}, climate, app.logger)
 
 
 def record_blue_smart_energy(previous):
@@ -192,6 +170,13 @@ def victron_data():
     return jsonify(data)
 
 
+@app.get("/api/ble")
+def ble_status():
+    response = jsonify(ble.snapshot())
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/api/gps")
 def gps_data():
     response = jsonify(gps.snapshot())
@@ -252,27 +237,26 @@ init_ai(app, ai_snapshot, lambda: battery_forecast(history.db_path, victron.to_d
 
 
 if __name__ == "__main__":
-    devices = {
-        "SMARTSHUNT": victron.update_battery_from_payload,
-        "SMARTSOLAR": victron.update_solar_from_payload,
-        "BLUE_SMART": update_blue_smart,
-    }
-    for device, update in devices.items():
-        address = os.environ.get(f"{device}_ADDRESS")
-        key = os.environ.get(f"{device}_KEY")
-        if address and key:
-            threading.Thread(
-                target=victron_ble_worker, args=(address, key, update), daemon=True
-            ).start()
+    def terminate(_signum, _frame):
+        raise SystemExit(0)
 
-    threading.Thread(target=gps.run, daemon=True, name="gpsd").start()
-    threading.Thread(target=history_worker, daemon=True).start()
-    threading.Thread(target=climate.run, args=(app.logger,), daemon=True).start()
+    signal.signal(signal.SIGTERM, terminate)
+    ble_thread = threading.Thread(target=ble.run, daemon=True, name="ble")
+    try:
+        ble_thread.start()
+        threading.Thread(target=gps.run, daemon=True, name="gpsd").start()
+        threading.Thread(target=history_worker, daemon=True).start()
+        threading.Thread(target=climate.record_worker, args=(ble.stop_event, app.logger),
+                         daemon=True, name="climate-history").start()
 
-    app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=False,
-        use_reloader=False
-    )
-
+        app.run(
+            host="127.0.0.1",
+            port=5000,
+            debug=False,
+            use_reloader=False
+        )
+    finally:
+        # Release discovery before systemd starts the next application process.
+        ble.stop()
+        if ble_thread.ident is not None:
+            ble_thread.join(timeout=30)

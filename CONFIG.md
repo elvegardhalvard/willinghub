@@ -62,6 +62,31 @@ EnvironmentFile=/etc/willinghub-victron.env
 Kjør `sudo systemctl restart willinghub.service` etter at konfigurasjonen er på plass.
 Sjekk målingene med `curl -fsS http://127.0.0.1:5000/api/victron`.
 Energihistorikken starter ved installasjon og lagres i `data/willing.db`.
+
+### Robust BLE-mottak
+
+Victron og Shelly deler én Bleak-skanner. Nøklene brukes lokalt i Python
+og sendes ikke som kommandolinjeargumenter. Ved skannerfeil forsøker Willing Hub
+på nytt med 3–60 sekunders ventetid; 180 sekunder uten nye målinger fra noen
+av de konfigurerte enhetene utløser ny skanning. En enkelt avslått sensor
+stopper ikke de andre. Gjentatte Victron-pakker fornyer ikke datatidspunktet.
+Ved SIGTERM (systemd-restart) avsluttes skanneren kontrollert før neste oppstart.
+
+`curl -fsS http://127.0.0.1:5000/api/ble | python3 -m json.tool` viser tilstand,
+oppstartsforsøk, alder og eventuelle feil per enhet uten adresser eller nøkler.
+Hvis Bluetooth selv er fastlåst, sjekk `systemctl status bluetooth.service`
+og `bluetoothctl show`. Programmet forsøker ikke å restarte den globale
+Bluetooth-tjenesten automatisk (den kan brukes av andre programmer).
+
+Valgfri systemd-drop-in `systemd/willinghub-ble-recovery.conf` sørger for
+oppstartsrekkefølge med Bluetooth og nok tid til kontrollert avslutning.
+Installer med:
+
+```bash
+sudo install -D -m 644 systemd/willinghub-ble-recovery.conf /etc/systemd/system/willinghub.service.d/ble-recovery.conf
+sudo systemctl daemon-reload
+```
+
 Den viser energi levert fra Blue Smart-utgang 1.
 
 ## Pushvarsler i Discord
