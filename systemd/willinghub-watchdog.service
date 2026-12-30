@@ -1,0 +1,16 @@
+[Unit]
+Description=Willing Hub uavhengig driftsvakt
+After=network.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/willinghub-watchdog.env
+ExecStart=/usr/bin/python3 /usr/local/lib/willinghub/watchdog.py
+RuntimeDirectory=willinghub-watchdog
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=150s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
