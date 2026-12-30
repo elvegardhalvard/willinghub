@@ -95,35 +95,55 @@ def record_blue_smart_energy(previous):
     return current
 
 
-def history_worker():
+history_status = {"last_tick": None, "error": None}
 
+
+def history_worker():
     last_average_time = time.monotonic()
     previous_charger_sample = None
     try:
         previous_charger_sample = record_blue_smart_energy(None)
-    except sqlite3.Error:
+    except Exception as exc:
+        history_status["error"] = type(exc).__name__
         app.logger.exception("Kunne ikke lese laderhistorikken")
-
-    while True:
-
-        data = victron.to_dict()
-
-        history.add_sample(data)
-
-        current_time = time.monotonic()
-
-        if current_time - last_average_time >= 30:
-
-            history.create_average_point()
-            try:
+    while not ble.stop_event.is_set():
+        try:
+            history.add_sample(victron.to_dict())
+            current_time = time.monotonic()
+            if current_time - last_average_time >= 30:
+                # Advance even on DB errors: avoid hot retries and unbounded sampling.
+                last_average_time = current_time
+                history.create_average_point()
                 previous_charger_sample = record_blue_smart_energy(previous_charger_sample)
-            except sqlite3.Error:
-                previous_charger_sample = None
-                app.logger.exception("Kunne ikke lagre laderhistorikken")
+                history_status["error"] = None
+        except Exception as exc:
+            previous_charger_sample = None
+            # A failed calculation must not poison subsequent averaging windows.
+            with history.lock:
+                history.samples.clear()
+            if history_status["error"] != type(exc).__name__:
+                app.logger.exception("Historikkarbeider: prøver på nytt")
+            history_status["error"] = type(exc).__name__
+            last_average_time = time.monotonic()
+        finally:
+            history_status["last_tick"] = time.monotonic()
+        ble.stop_event.wait(1)
 
-            last_average_time = current_time
 
-        time.sleep(1)
+@app.get("/api/healthz")
+def health_status():
+    # No database, BLE I/O, GPS or external network calls in the liveness check.
+    tick = history_status["last_tick"]
+    age = None if tick is None else max(0, time.monotonic() - tick)
+    healthy = age is not None and age < 120
+    response = jsonify({
+        "alive": healthy,
+        "history_age_seconds": age,
+        "history_error": history_status["error"],
+        "ble": ble.snapshot(),
+    })
+    response.headers["Cache-Control"] = "no-store"
+    return response, 200 if healthy else 503
 
 
 @app.route("/")
