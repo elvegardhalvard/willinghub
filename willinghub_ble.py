@@ -11,6 +11,8 @@ from shelly_climate import BTHOME_UUID
 VIC = 0x02E1
 NAMES = ("SMARTSHUNT", "SMARTSOLAR", "BLUE_SMART")
 QUIET_SECONDS = 180
+PARTIAL_QUIET_SECONDS = 300
+PARTIAL_COOLDOWN = 600
 START_TIMEOUT = 20
 STOP_TIMEOUT = 8
 
@@ -77,11 +79,18 @@ class BLEMonitor:
         self.state = "waiting"
         self.attempts = 0
         self.last_error = None
+        self.last_recovery = None
+        self.partial_attempted = set()
+        self.last_partial_restart = None
+        # A mains-powered charger can legitimately be powered off for weeks.
+        self.expected = ({name for name, _, _ in self.devices.values()}
+                         | {"shelly_" + room for room in self.rooms.values()}) - {"BLUE_SMART"}
 
     def _mark(self, name):
         with self.lock:
             self.last[name] = self.clock()
             self.errors.pop(name, None)
+            self.partial_attempted.discard(name)
 
     def _error(self, name, reason):
         # Log a transition only. No advertisement bytes, MAC addresses or keys.
@@ -128,16 +137,41 @@ class BLEMonitor:
                 devices[name] = {
                     "age_seconds": round(age, 1) if age is not None else None,
                     "fresh": age is not None and age < limit,
+                    "expected": name in self.expected,
                     "error": "Ugyldig konfigurasjon" if name in self.configuration_errors else self.errors.get(name),
                 }
             return {"state": self.state, "scan_attempts": self.attempts,
-                    "last_error": self.last_error, "devices": devices}
+                    "last_error": self.last_error, "last_recovery": self.last_recovery,
+                    "devices": devices}
 
     def _set_state(self, state, error=None):
         with self.lock:
             self.state = state
+            self.last_error = error
             if error is not None:
-                self.last_error = error
+                self.last_recovery = error
+
+    def _recovery_reason(self, started):
+        """Recycle once per individual outage, with a global cooldown.
+
+        An absent sensor must not continuously interrupt healthy sensors.
+        Full scanner silence retains the existing retry/backoff behavior.
+        """
+        with self.lock:
+            now = self.clock()
+            last = max(self.last.values(), default=started)
+            if now - max(started, last) >= QUIET_SECONDS:
+                return "Ingen nye BLE-målinger i 180 sekunder"
+            if (self.last_partial_restart is not None
+                    and now - self.last_partial_restart < PARTIAL_COOLDOWN):
+                return None
+            stale = {name for name in self.expected - self.partial_attempted
+                     if now - max(started, self.last.get(name, started)) >= PARTIAL_QUIET_SECONDS}
+            if stale:
+                self.partial_attempted.update(stale)
+                self.last_partial_restart = now
+                return "BLE delvis utfall: " + ", ".join(sorted(stale))
+        return None
 
     async def _session(self):
         if self.scanner_factory is None:
@@ -152,12 +186,9 @@ class BLEMonitor:
             self._set_state("scanning")
             self.logger.info("BLE: felles skanner startet")
             while not self.stop_event.is_set():
-                with self.lock:
-                    last = max(self.last.values(), default=started)
-                # Silence from just one sensor does not interrupt the others.
-                # If ALL configured devices stop sending new data, recycle the scan.
-                if self.clock() - max(started, last) >= QUIET_SECONDS:
-                    return "Ingen nye BLE-målinger i 180 sekunder"
+                reason = self._recovery_reason(started)
+                if reason:
+                    return reason
                 await asyncio.sleep(1)
             return None
         finally:
