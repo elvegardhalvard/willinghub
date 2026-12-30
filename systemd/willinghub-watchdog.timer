@@ -1,0 +1,10 @@
+[Unit]
+Description=Kontroller Willing Hub og forbindelser hvert minutt
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

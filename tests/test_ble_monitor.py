@@ -78,7 +78,7 @@ class BLEMonitorTests(unittest.TestCase):
         scanner.start.assert_awaited_once()
         scanner.stop.assert_awaited_once()
 
-    def test_active_shelly_prevents_recycle_for_missing_victron(self):
+    def test_active_shelly_allows_one_recycle_for_missing_victron(self):
         scanner = SimpleNamespace(start=AsyncMock(), stop=AsyncMock())
         self.monitor.scanner_factory = Mock(return_value=scanner)
         async def advance(_):
@@ -87,8 +87,11 @@ class BLEMonitorTests(unittest.TestCase):
             if self.tick > QUIET_SECONDS * 3:
                 self.monitor.stop()
         with patch("willinghub_ble.asyncio.sleep", side_effect=advance):
+            self.assertIn("SMARTSHUNT", asyncio.run(self.monitor._session()))
+            # The same outage must not interrupt the functioning Shelly again.
+            self.monitor.stop_event.clear()
             self.assertIsNone(asyncio.run(self.monitor._session()))
-        scanner.stop.assert_awaited_once()
+        self.assertEqual(scanner.stop.await_count, 2)
 
     def test_start_failure_retries_and_clean_stop(self):
         broken = SimpleNamespace(start=AsyncMock(side_effect=OSError("BlueZ")), stop=AsyncMock())
