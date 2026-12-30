@@ -68,15 +68,15 @@ Energihistorikken starter ved installasjon og lagres i `data/willing.db`.
 Victron og Shelly deler én Bleak-skanner. Nøklene brukes lokalt i Python
 og sendes ikke som kommandolinjeargumenter. Ved skannerfeil forsøker Willing Hub
 på nytt med 3–60 sekunders ventetid; 180 sekunder uten nye målinger fra noen
-av de konfigurerte enhetene utløser ny skanning. En enkelt avslått sensor
-stopper ikke de andre. Gjentatte Victron-pakker fornyer ikke datatidspunktet.
+av de konfigurerte enhetene utløser ny skanning. En enkelt forventet sensor uten data i fem minutter utløser ett begrenset
+skannerforsøk per utfall, med minst ti minutter mellom slike forsøk. Gjentatte Victron-pakker fornyer ikke datatidspunktet.
 Ved SIGTERM (systemd-restart) avsluttes skanneren kontrollert før neste oppstart.
 
 `curl -fsS http://127.0.0.1:5000/api/ble | python3 -m json.tool` viser tilstand,
 oppstartsforsøk, alder og eventuelle feil per enhet uten adresser eller nøkler.
 Hvis Bluetooth selv er fastlåst, sjekk `systemctl status bluetooth.service`
-og `bluetoothctl show`. Programmet forsøker ikke å restarte den globale
-Bluetooth-tjenesten automatisk (den kan brukes av andre programmer).
+og `bluetoothctl show`. Selve appen restarter ikke den globale Bluetooth-tjenesten. Den uavhengige
+driftsvakten har valgfri, begrenset BlueZ-gjenoppretting, se Robust drift.
 
 Valgfri systemd-drop-in `systemd/willinghub-ble-recovery.conf` sørger for
 oppstartsrekkefølge med Bluetooth og nok tid til kontrollert avslutning.
@@ -287,3 +287,131 @@ Siste kjente posisjon ligger i RAM, ikke på disk. Fart og kurs vises bare
 for ferske data; kurs skjules under ca. 0,5 knop. Kartet lastes kun ved
 trykk på Vis posisjon og er et manuelt øyeblikksbilde (OpenStreetMap mottar
 koordinatene ved trykk). Ankeralarmen på denne branchen er fortsatt en demo.
+
+## Robust drift (Willing Hub, Raspberry Pi)
+
+Installer på båten etter å ha kontrollert at Pi faktisk kjører denne branchen.
+Ikke aktiver WiFi- eller hardware-recovery over SSH uten alternativ tilgang.
+Den eksterne Discord-heartbeat-timeren beholdes uendret.
+
+### Først: samle diagnose før omstart
+
+```bash
+uptime
+last -x | head -20
+free -h
+df -h /
+vcgencmd get_throttled
+systemctl status willinghub tailscaled bluetooth --no-pager
+sudo journalctl -b -u willinghub -u tailscaled -u bluetooth --since '12 hours ago' --no-pager
+sudo journalctl -b -k -p warning --no-pager
+nmcli device status
+nmcli connection show --active
+```
+
+Hvis Pi har startet på nytt og journalen er persistent, bruk også
+`sudo journalctl -b -1 -k --no-pager`. Fjern eventuelle private opplysninger
+før loggene deles. Strømbrudd, underspenning, tap av WiFi og faktisk appfeil
+er forskjellige problemer.
+
+### Installer driftsvakt, logg og tjenestegjenoppretting
+
+Kjør fra repoet. Driftsvakten bruker systemets Python, ikke venv, og kjøres
+som root fra en root-eid kopi utenfor repoet. Ingen nye Python-pakker trengs.
+
+```bash
+python3 -m unittest discover -s tests -p test_runtime_watchdog.py -v
+sudo install -D -o root -g root -m 755 willinghub_watchdog.py /usr/local/lib/willinghub/watchdog.py
+sudo install -D -m 644 systemd/willinghub-runtime-recovery.conf /etc/systemd/system/willinghub.service.d/runtime-recovery.conf
+sudo install -D -m 644 systemd/willinghub-ble-recovery.conf /etc/systemd/system/willinghub.service.d/ble-recovery.conf
+sudo install -D -m 644 systemd/willinghub-journal.conf /etc/systemd/journald.conf.d/willinghub.conf
+sudo install -m 644 systemd/willinghub-watchdog.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl restart systemd-journald
+sudo journalctl --flush
+sudo systemctl restart willinghub
+curl -fsS http://127.0.0.1:5000/api/healthz | python3 -m json.tool
+sudo systemctl enable --now willinghub-watchdog.timer
+sudo systemctl start willinghub-watchdog.service
+sudo journalctl -u willinghub-watchdog.service -n 30 --no-pager
+```
+
+Ikke overskriv en eksisterende /etc/willinghub-watchdog.env. Ved første
+installasjon kan den opprettes med:
+
+```bash
+sudo install -m 600 systemd/willinghub-watchdog.env.example /etc/willinghub-watchdog.env
+sudoedit /etc/willinghub-watchdog.env
+```
+
+- Driftsvakten kjører uavhengig av Flask omtrent hvert minutt, og logger
+  statusendringer for app, internett, WiFi, Tailscale og Bluetooth.
+- Systemd starter Willing Hub igjen 60 sekunder etter uventet prosessavslutning.
+  Manuelt `systemctl stop willinghub` respekteres.
+- Tre sammenhengende mislykkede lokale helsesjekker før en aktiv, men fastlåst,
+  tjeneste restartes. Varig SQLite-feil logges i helsestatus uten restartsløyfe.
+- Tailscale restartes etter tre feil bare når HTTPS-forbindelse til minst ett av
+  de eksterne testmålene fungerer. Utlogging eller bevisst stopp overstyres ikke.
+- WiFi er som standard kun overvåket gjennom internettsjekken. Sett
+  `WILLINGHUB_WIFI_UUID` til korrekt aktiv NetworkManager-profil (fra
+  `nmcli -f NAME,UUID,DEVICE connection show`) og oppgi grensesnitt.
+  Etter fem feil forsøkes aktivering hvis valgt profil ikke er aktiv.
+  En annen aktiv WiFi-profil erstattes aldri. Marinaens internettfeil med
+  aktiv profil fører ikke til WiFi-reaktivering med mindre
+  `WILLINGHUB_WIFI_RECONNECT_UPSTREAM=yes` er aktivert lokalt.
+  Dette krever NetworkManager, og kan ikke reparere marinaens ruter/ISP.
+- BLE-skanneren resirkuleres etter 180 sekunder uten nye målinger fra alle;
+  én forventet sensor som er borte i fem minutter utløser ett forsøk per utfall,
+  tidligst ti minutter mellom delvise forsøk. Blue Smart regnes ikke som
+  kontinuerlig forventet fordi landstrøm kan være avslått.
+- Valgfritt `WILLINGHUB_BLUETOOTH_RECOVERY=yes` lar systemvakten restarte BlueZ
+  når ingen forventede sensorer har ferske data og adapteren er feilende
+  eller tidligere fungerende målinger har vært borte i minst ti minutter
+  til tross for skannerforsøk. Dette påvirker alle Bluetooth-programmer.
+- Automatiske handlinger fra systemvakten har minst 15 minutters sperre per type,
+  også dersom handlingen feiler. Systemds ordinære prosessrestart har separat
+  60-sekunders forsinkelse. Alle kontrollkommandoer har tidsgrenser.
+- Journalen lagres over omstarter med 100 MB målgrense, 500 MB reserveplass og
+  14 dagers maksimal oppbevaring. Logglagring gir litt ekstra SD-kortskriving.
+
+Kontroller status med:
+
+```bash
+systemctl list-timers willinghub-watchdog.timer
+curl -fsS http://127.0.0.1:5000/api/healthz | python3 -m json.tool
+curl -fsS http://127.0.0.1:5000/api/ble | python3 -m json.tool
+sudo journalctl -u willinghub-watchdog.service --since today --no-pager
+```
+
+### Valgfritt: maskinvare-watchdog
+
+Aktiver bare med fysisk tilgang og etter å ha kontrollert at ingen annen
+watchdog allerede bruker enheten. Sjekk `ls -l /dev/watchdog*` og
+`systemctl show -p RuntimeWatchdogUSec`. Hvis ingen watchdog-enhet finnes,
+må årsaken undersøkes før aktivering. En maskinvare-watchdog kan restarte
+hele Pi ved OS-heng (ikke ved vanlig manglende internett). Ikke test ved å
+tvinge frem OS-heng på en fjernstyrt eller produksjonskritisk Pi.
+
+```bash
+sudo install -D -m 644 systemd/willinghub-hardware-watchdog.conf /etc/systemd/system.conf.d/willinghub-watchdog.conf
+sudo systemctl daemon-reexec
+systemctl show -p RuntimeWatchdogUSec
+sudo journalctl -b -g watchdog --no-pager
+```
+
+Tilbakerulling (beholder database og vanlige innstillinger):
+
+```bash
+sudo systemctl disable --now willinghub-watchdog.timer
+sudo systemctl stop willinghub-watchdog.service
+sudo rm -f /etc/systemd/system/willinghub.service.d/runtime-recovery.conf
+sudo rm -f /etc/systemd/system.conf.d/willinghub-watchdog.conf
+sudo systemctl daemon-reload
+sudo systemctl daemon-reexec
+sudo systemctl restart willinghub
+```
+
+Hvis ønskelig kan journal-drop-in fjernes separat og journald restartes.
+Et fysisk strømbrudd eller feil i strømforsyningen kan ikke løses med disse
+watchdogene. Test kontrollert omstart og WiFi-gjenoppkobling lokalt før
+fjernstyrt drift, og kontroller at Pi-en ikke har underspenning.
