@@ -38,6 +38,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/ai/status").json["bad"],1)
         self.assertIn(b"Bedre svar",self.client.get("/api/ai/export").data)
 
+    def test_climate_feedback(self):
+        self.snapshot["climate"] = {
+            "forepeak": {"configured": True, "fresh": True,
+                         "temperature_c": 20.5, "humidity_pct": 62},
+            "saloon": {"configured": True, "fresh": False,
+                       "temperature_c": 15.8, "humidity_pct": 45.1},
+        }
+        with patch("willing_ai.runtime.predict", side_effect=AssertionError("Encoder not needed")), \
+                patch("willing_ai.runtime.generate", side_effect=AssertionError("Decoder not needed")):
+            r = self.client.post("/api/ai/chat", json={"question": "Temperatur og luftfuktighet i forpiggen"})
+        self.assertEqual(r.status_code, 200)
+        part = r.json["parts"][0]
+        self.assertEqual(part["routing"], "climate_rule")
+        self.assertIsNone(part["confidence"])
+        self.assertIn("20,5 °C", part["response"])
+        self.assertIn("62,0 %", part["response"])
+        self.assertEqual(part["sensor_snapshot"]["climate"]["forepeak"]["humidity_pct"], 62)
+        self.assertEqual(self.client.post("/api/ai/feedback", json={"id": part["id"], "rating": 1}).status_code, 200)
+        self.assertIn(b"climate_rule", self.client.get("/api/ai/export").data)
+
     def test_model_failure(self):
         with patch("willing_ai.runtime.predict",side_effect=RuntimeError("test")):
             self.assertEqual(self.client.post("/api/ai/chat",json={"question":"Batteri?"}).status_code,503)
