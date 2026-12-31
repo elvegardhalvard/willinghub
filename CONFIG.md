@@ -287,3 +287,35 @@ Siste kjente posisjon ligger i RAM, ikke på disk. Fart og kurs vises bare
 for ferske data; kurs skjules under ca. 0,5 knop. Kartet lastes kun ved
 trykk på Vis posisjon og er et manuelt øyeblikksbilde (OpenStreetMap mottar
 koordinatene ved trykk). Ankeralarmen på denne branchen er fortsatt en demo.
+
+## Willing AI: klima
+
+AI-chatten leser samme lokale `ClimateMonitor.snapshot()` som klimakortene.
+Den bruker bare Shelly-data som er konfigurert, ferske og innenfor gyldig
+måleområde. Gamle eller manglende målinger vises ikke som aktuelle verdier.
+
+Eksempler på spørsmål:
+- Hva er temperaturen i salongen?
+- Hvor høy er luftfuktigheten i forpiggen?
+- Temperatur og luftfuktighet i salongen og forpiggen.
+- Hvor kaldt er det i båten? (begge rom)
+- Status på båten (både temperatur og luftfuktighet i begge rom).
+
+Spørsmål med eksplisitte klimaord rutes lokalt med en enkel regel
+(`routing=climate_rule`); andre spørsmål går fortsatt gjennom encoder_v1.
+`humidity_status` og `climate_status` er regelbaserte intensjoner, ikke nye
+utgangsklasser i den trente modellen. Klimasvar formateres direkte fra
+målingen uten decoder_v2. Ingen enheter styres.
+Tilbakemeldinger lagres som før, med målingene og rutingmetoden inkludert.
+Ved senere modelltrening må disse regelbaserte intensjonene behandles
+særskilt, ikke brukes som eksisterende encoder-klasser uten ny trening.
+
+Kontroller med:
+
+```bash
+python -m unittest willing_ai.test_climate_ai -v
+python -m unittest willing_ai.test_ai -v
+curl -fsS http://127.0.0.1:5000/api/ai/chat -H 'Content-Type: application/json' -d '{"question":"Temperatur og luftfuktighet i salongen"}'
+```
+
+Endringene trenger ikke nye modellfiler eller Python-avhengigheter.
