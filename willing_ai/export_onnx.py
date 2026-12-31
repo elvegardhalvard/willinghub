@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import math
+import inspect
 import torch
 from torch import nn
 import numpy as np
@@ -79,10 +80,14 @@ def export(name, decoder=False):
         return torch.from_numpy(x)
     path = ROOT / (name + ".onnx")
     # Keep gradients enabled during tracing to avoid fused inference-only attention.
+    options = {"input_names": ["tokens"], "output_names": ["logits"],
+               "opset_version": 17}
+    # Keep the existing TorchScript export path on modern PyTorch, whose
+    # default exporter may otherwise change. Older versions omit this option.
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        options["dynamo"] = False
     with torch.enable_grad():
-        torch.onnx.export(model, (sample(n // 2),), str(path),
-                          input_names=["tokens"], output_names=["logits"],
-                          opset_version=17)
+        torch.onnx.export(model, (sample(n // 2),), str(path), **options)
     onnx.checker.check_model(str(path))
     session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
     for length in sorted({1, 2, 5, n // 2, n - 1, n}):
