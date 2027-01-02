@@ -81,7 +81,101 @@ def safe_response(prompt, intent):
 def finite(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
-def answer_intent(intent, snapshot, forecast):
+CLIMATE_ROOMS = {"forepeak": "Forpigg", "saloon": "Salong"}
+CLIMATE_INTENTS = ("temperature_status", "humidity_status", "climate_status")
+ROOM_PATTERNS = {
+    "forepeak": r"\b(?:forpigg(?:en)?|forlugar(?:en)?)\b",
+    "saloon": r"\bsalong(?:en)?\b",
+}
+UNSUPPORTED_LOCATION = re.compile(
+    r"\b(?:ute|utendørs|ute(?:temperatur)\w*|sjøen|sjø(?:temperatur)\w*|"
+    r"motor(?:en|rommet|temperatur\w*)?|kjølevann\w*|batteri(?:et|ene)?)\b",
+    re.I,
+)
+
+
+def climate_rooms(question):
+    return [room for room, pattern in ROOM_PATTERNS.items()
+            if re.search(pattern, question, re.I)]
+
+
+def climate_intent(question):
+    """Explicit cabin climate requests, including humidity absent from encoder v1."""
+    temp = bool(re.search(r"\b(?:temperatur\w*|temp|varmt|kaldt|frost)\b",
+                          question, re.I))
+    humidity = bool(re.search(r"\b(?:luftfukt\w*|fuktighet\w*|fuktig\w*|fukt)\b",
+                              question, re.I))
+    if climate_rooms(question) and re.search(r"\bgrader\b", question, re.I):
+        temp = True
+    if temp and humidity:
+        return "climate_status"
+    if temp:
+        return "temperature_status"
+    if humidity:
+        return "humidity_status"
+    return None
+
+
+def climate_answer(intent, snapshot, question=""):
+    if UNSUPPORTED_LOCATION.search(question):
+        return None, "Jeg har bare temperatur- og luftfuktighetsdata fra salongen og forpiggen."
+    climate = snapshot.get("climate") or {}
+    rooms = climate_rooms(question) or list(CLIMATE_ROOMS)
+    metrics = []
+    if intent in ("temperature_status", "climate_status"):
+        metrics.append(("temperature_c", "temperatur", "°C", -50, 100))
+    if intent in ("humidity_status", "climate_status"):
+        metrics.append(("humidity_pct", "luftfuktighet", "%", 0, 100))
+
+    answers = []
+    for room in rooms:
+        label = CLIMATE_ROOMS[room]
+        reading = climate.get(room) or {}
+        if not reading.get("configured"):
+            answers.append(f"{label}: sensoren er ikke konfigurert.")
+            continue
+        if reading.get("fresh") is not True:
+            answers.append(f"{label}: ingen ferske klimadata.")
+            continue
+        values = []
+        for field, metric, unit, lower, upper in metrics:
+            value = reading.get(field)
+            if finite(value) and lower <= value <= upper:
+                formatted = f"{value:.1f}".replace(".", ",")
+                values.append(f"{metric} {formatted} {unit}")
+            else:
+                values.append(f"ingen gyldig {metric}småling" if metric == "luftfuktighet"
+                              else "ingen gyldig temperaturmåling")
+        answers.append(f"{label}: " + ", ".join(values) + ".")
+    return " ".join(answers), None
+
+
+def split_questions(text):
+    parts = [q.strip() for q in re.split(r",?\s+og\s+|\s+samt\s+|[?;]+", text,
+                                        flags=re.I) if q.strip()]
+    # Preserve the scope in e.g. "temperatur og luftfuktighet i salongen"
+    # or "temperatur i salongen og forpiggen". Keep independent questions apart.
+    combined = []
+    for part in parts:
+        if combined and climate_intent(combined[-1]):
+            room_only = bool(climate_rooms(part)) and all(
+                token in ("i", "på", "både", "forpiggen", "forpigg", "forlugaren", "forlugar",
+                          "salong", "salongen") for token in re.findall(r"\w+", part.lower())
+            )
+            earlier_rooms = climate_rooms(combined[-1])
+            later_rooms = climate_rooms(part)
+            same_scope = (not earlier_rooms or not later_rooms or earlier_rooms == later_rooms)
+            if not UNSUPPORTED_LOCATION.search(combined[-1] + " " + part) and (
+                    room_only or (climate_intent(part) and same_scope)):
+                combined[-1] += " og " + part
+                continue
+        combined.append(part)
+    return combined
+
+
+def answer_intent(intent, snapshot, forecast, question=""):
+    if intent in CLIMATE_INTENTS:
+        return climate_answer(intent, snapshot, question)
     b, s, c = snapshot["battery"], snapshot["solar"], snapshot.get("charger")
     if intent == "battery_status":
         v = b.get("soc")
@@ -105,21 +199,30 @@ def answer_intent(intent, snapshot, forecast):
             hours = f["capacity_wh"] * soc / 100 / daily * 24
             return f"Batteriprognose: {hours:.1f} timer", None
         return None, "Jeg har ikke tilstrekkelige data eller netto utlading til å beregne batteritid."
-    if intent == "temperature_status":
-        return None, "Temperatursensorene er ikke koblet til Willing AI ennå."
     return None, "Denne funksjonen er ikke implementert ennå."
 
 def chat(text, snapshot, forecast):
     status = any(k in text.lower() for k in ("status på båten", "båtstatus", "statusrapport", "hvordan står det til på båten"))
-    questions = [(text, i) for i in ("battery_status", "battery_prediction", "solar_status", "charger_status", "temperature_status")] if status else [(q.strip(), None) for q in re.split(r",?\s+og\s+|\s+samt\s+|[?;]+", text, flags=re.I) if q.strip()]
+    questions = [(text, i) for i in ("battery_status", "battery_prediction", "solar_status", "charger_status", "climate_status")] if status else [(q, None) for q in split_questions(text)]
     parts = []
     for q, forced in questions[:8]:
-        intent, confidence = (forced, None) if forced else predict(q)
+        rule = climate_intent(q) if not forced else None
+        if forced:
+            intent, confidence, routing = forced, None, "status"
+        elif rule:
+            intent, confidence, routing = rule, None, "climate_rule"
+        else:
+            intent, confidence = predict(q)
+            routing = "encoder"
         prompt = None
-        if not forced and (confidence < .7 or intent == "unknown"):
+        if routing == "encoder" and (confidence < .7 or intent == "unknown"):
             response = "Jeg er usikker på hva du mener."
         else:
-            prompt, error = answer_intent(intent, snapshot, forecast)
-            response = error if error else safe_response(prompt, intent)
-        parts.append(dict(question=q, intent=intent, confidence=confidence, prompt=prompt, response=response))
+            prompt, error = answer_intent(intent, snapshot, forecast, "" if forced else q)
+            # Climate values come directly from the sensor snapshot. The old
+            # decoder was not trained to render climate/room combinations.
+            response = error if error else (prompt if intent in CLIMATE_INTENTS
+                                            else safe_response(prompt, intent))
+        parts.append(dict(question=q, intent=intent, confidence=confidence, prompt=prompt,
+                          response=response, routing=routing))
     return parts

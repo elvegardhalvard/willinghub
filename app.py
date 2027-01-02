@@ -250,6 +250,7 @@ def ai_snapshot():
     data = victron.to_dict()
     reading = blue_smart_reading
     data["charger"] = reading[1] if reading and time.monotonic() - reading[0] < 60 else None
+    data["climate"] = climate.snapshot()
     return data
 
 
