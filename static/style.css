@@ -812,3 +812,10 @@ body:has(#ai-view.active) #backButton:not([hidden]) {
 #gpsMap[hidden] { display: none; }
 #statusGpsCoordinates { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin: 0 0 6px; }
 #gpsLat, #gpsLon { display: block; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* Autopilot bench controls */
+.autopilot-card button:disabled { opacity: .42; cursor: not-allowed; }
+.autopilot-card button:disabled:hover { filter: none; }
+.autopilot-lamps { margin-top: 20px; text-align: center; }
+.autopilot-lamp-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.autopilot-lamp-buttons button { min-width: 54px; }
