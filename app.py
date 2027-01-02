@@ -4,6 +4,7 @@ from shelly_charger import init_charger_plug
 from shore_power import init_shore_power
 from otto_dehumidifier import init_otto
 from willinghub_gps import GPSMonitor
+from willinghub_autopilot import init_autopilot
 from willinghub_ble import BLEMonitor
 from weather import init_weather, position_from_monitor
 from maritime_weather import init_maritime_weather
@@ -24,6 +25,7 @@ app = Flask(__name__)
 init_charger_plug(app)
 init_shore_power(app, history.db_path)
 init_otto(app)
+init_autopilot(app)
 gps = GPSMonitor()
 weather = init_weather(app, get_position=lambda: position_from_monitor(gps))
 init_maritime_weather(app, weather)
