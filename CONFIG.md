@@ -447,3 +447,47 @@ curl -fsS http://127.0.0.1:5000/api/ai/chat -H 'Content-Type: application/json' 
 ```
 
 Endringene trenger ikke nye modellfiler eller Python-avhengigheter.
+
+## Raymarine ST2000+ – WillingAutopilot (ESP32)
+
+Erstatter demokortet i Navigasjon med ekte SeaTalk-status fra firmware 0.1.
+ESP32 og Pi må være på samme betrodde lokalnett; gi ESP32 DHCP-reservasjon.
+Ingen portvideresending/Funnel og ingen direkte internettilgang til ESP32.
+Bridge-HTTP er ukryptert på lokalnettet. Hold API-nøkkelen privat.
+
+Opprett filen første gang (ikke overskriv eksisterende konfigurasjon):
+
+```bash
+sudo install -m 600 /dev/null /etc/willinghub-autopilot.env
+sudoedit /etc/willinghub-autopilot.env
+```
+
+Fyll ut (samme API-nøkkel som i ESP32; login og HTTPS-origin som i
+Willing Hub-adminoppsettet, uten avsluttende skråstrek):
+
+```ini
+WILLING_AUTOPILOT_HOST=ESP32_PRIVAT_IPV4
+WILLING_AUTOPILOT_API_KEY=ESP32_API_KEY
+WILLING_AUTOPILOT_LOGIN=DIN_TAILSCALE_LOGIN
+WILLING_AUTOPILOT_ORIGIN=https://DIN_HUB.ts.net
+```
+
+```bash
+sudo install -D -m 644 systemd/willinghub-autopilot.conf /etc/systemd/system/willinghub.service.d/autopilot.conf
+sudo systemctl daemon-reload
+sudo systemctl restart willinghub
+curl -fsS http://127.0.0.1:5000/api/autopilot | python3 -m json.tool
+```
+
+API: GET /api/autopilot leser ESP32-status og viser ukjente verdier ved
+manglende/forsinkede data. POST /api/autopilot/command krever privat
+Tailscale Serve, identisk konfigurert login, HTTPS-origin og JSON. Kun
+standby og lamp0–lamp3 støttes, og kun når SeaTalk-status er fersk.
+Ingen automatisk sending eller gjentakelse, ingen AI-styring.
+Kommando-ID og SeaTalk-ekko er ikke en bekreftelse fra autopiloten.
+AUTO, TRACK og kursendringer er sperret både i Hub og firmware.
+STANDBY kan koble ut automatisk styring; prøv kun på benken med fysisk
+tilgang, ikke under navigasjon. Ved nettbrudd sendes ingen kommando.
+Den fysiske Raymarine-betjeningen er fortsatt nødvendig.
+
+Test uten hardware: `venv/bin/python -m unittest discover -s tests -p test_autopilot.py -v`.
