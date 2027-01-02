@@ -291,19 +291,31 @@
         <section id="navigation-view" class="app-view" data-title="Navigasjon">
             <div class="section-heading"><p class="eyebrow">STYRING</p><h2>Navigasjon</h2></div>
             <section class="card autopilot-card">
-                <div class="card-header"><div><span class="card-kicker">RAYMARINE ST4000+</span><h2>Autopilot</h2></div><span id="autopilot-mode" class="status-pill">STANDBY</span></div>
+                <div class="card-header"><div><span class="card-kicker">RAYMARINE ST2000+ · ESP32</span><h2>Autopilot</h2></div><span id="autopilot-mode" class="status-pill">UKJENT</span></div>
                 <div class="autopilot-layout">
-                    <div class="course-buttons"><button id="minus1" type="button">−1°</button><button id="minus10" type="button">−10°</button></div>
+                    <div class="course-buttons"><button id="minus1" type="button" disabled>−1°</button><button id="minus10" type="button" disabled>−10°</button></div>
                     <div class="autopilot-center">
-                        <div><span class="metric-label">HEADING</span><strong><span id="heading">184</span>°</strong></div>
-                        <div><span class="metric-label">SATT KURS</span><strong class="accent-value"><span id="setCourse">184</span>°</strong></div>
+                        <div><span class="metric-label">HEADING</span><strong id="heading">—</strong></div>
+                        <div><span class="metric-label">SATT KURS</span><strong id="setCourse" class="accent-value">—</strong></div>
                     </div>
-                    <div class="course-buttons"><button id="plus1" type="button">+1°</button><button id="plus10" type="button">+10°</button></div>
+                    <div class="course-buttons"><button id="plus1" type="button" disabled>+1°</button><button id="plus10" type="button" disabled>+10°</button></div>
                 </div>
                 <div class="autopilot-actions">
-                    <button id="standbyButton" class="mode-button" type="button">STANDBY</button>
-                    <button id="autoButton" class="mode-button primary-button" type="button">AUTO</button>
+                    <button id="standbyButton" class="mode-button" type="button" disabled>STANDBY</button>
+                    <button id="autoButton" class="mode-button primary-button" type="button" disabled>AUTO</button>
                 </div>
+                <div class="autopilot-lamps">
+                    <span class="metric-label">DISPLAYLYS</span>
+                    <div class="autopilot-lamp-buttons">
+                        <button class="mode-button" type="button" data-autopilot-command="lamp0" disabled>Av</button>
+                        <button class="mode-button" type="button" data-autopilot-command="lamp1" disabled>1</button>
+                        <button class="mode-button" type="button" data-autopilot-command="lamp2" disabled>2</button>
+                        <button class="mode-button" type="button" data-autopilot-command="lamp3" disabled>3</button>
+                    </div>
+                </div>
+                <p class="system-note">Benkmodus: AUTO og kursendring er sperret. Bruk autopilotens fysiske betjening om bord.</p>
+                <p class="system-note" id="autopilot-status" role="status">Venter på ESP32.</p>
+                <p class="system-note" id="autopilot-command-status" role="status"></p>
             </section>
             <section class="card">
                 <div class="card-header">
